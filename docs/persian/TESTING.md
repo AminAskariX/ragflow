@@ -33,8 +33,14 @@ The fork's CI also attempts the locked frontend installation, date tests, type c
 
 ## Typed Jalali civil dates
 
-Test editable standard date fields with `۱۴۰۳/۱۲/۳۰` (valid), `۱۴۰۴/۱۲/۳۰` (invalid), `1404-1-1`, and Arabic-Indic digits. Invalid input must not emit a new date. Valid input is committed on blur or Enter, and the callback receives a Gregorian JavaScript `Date` in browser local civil time. Custom formats and month/year-only pickers are deliberately unchanged. Standard editable date-time fields also accept local Jalali civil time (e.g. `۱۴۰۳/۱۲/۳۰ ۲۳:۵۹:۵۹`). Invalid clock values and nonexistent local times are rejected. Test under at least Asia/Tehran and UTC browser timezones.
+Test editable standard date fields with `۱۴۰۳/۱۲/۳۰` (valid), `۱۴۰۴/۱۲/۳۰` (invalid), `1404-1-1`, and Arabic-Indic digits. Invalid input must not emit a new date. Valid input is committed on blur or Enter, and the callback receives a Gregorian JavaScript `Date` in browser local civil time. Custom formats and legacy month/year-only pickers are unchanged by default. For a field whose consumer accepts Jalali periods, set `calendarSystem="persian"`; the callback returns the first local Gregorian Date of the selected Jalali period. Verify consumer semantics before enabling. Standard editable date-time fields also accept local Jalali civil time (e.g. `۱۴۰۳/۱۲/۳۰ ۲۳:۵۹:۵۹`). Invalid clock values and nonexistent local times are rejected. Test under at least Asia/Tehran and UTC browser timezones.
 
 ## Persian filter matching and shared UI regressions
 
 Check Arabic/Persian yeh and kaf, Persian/Arabic/Latin digits, diacritics and ZWNJ when searching filter options. Selecting an option must send its exact original ID, not its normalized comparison value. Direction tests cover Tabs and RadioGroup defaults and explicit overrides, plus pagination labels and callbacks. Date input component tests exercise typed dates with calendar and time popups mocked; they are not browser visual acceptance tests.
+
+## Source inventory and clock input
+
+After `npm ci` in `web`, run `node --test scripts/audit-persian-ui.test.mjs` and `node scripts/audit-persian-ui.mjs > persian-ui-audit.json`. The report lists visible JSX literal candidates, DatePicker usage and raw date formatting calls with source positions. It is a heuristic review inventory, not proof of missing translations or complete coverage. CI uploads it as an artifact.
+
+Test typed `۲۳:۰۵:۰۹`, 12-hour AM/PM, invalid hours/minutes, disabled clock options, and numeric callbacks. Browser visual acceptance remains necessary.
