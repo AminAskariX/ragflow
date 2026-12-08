@@ -20,3 +20,40 @@ export function formatPersianDate(date: Date, timeZone?: string): string {
 export function normalizePersianDigits(value: string): string {
   return value.replace(/[۰-۹٠-٩]/g, c => String(c.charCodeAt(0) - (c >= '۰' ? 0x06f0 : 0x0660)));
 }
+
+/** A calendar date in local civil time, not a UTC timestamp or API value. */
+export function parsePersianDateInput(value: string): Date | undefined {
+  const match = /^(\d{4})[/-](\d{1,2})[/-](\d{1,2})$/.exec(
+    normalizePersianDigits(value.trim()),
+  );
+  if (!match) return undefined;
+  const [, y, m, d] = match;
+  const year = Number(y), month = Number(m), day = Number(d);
+  if (year < 1 || year > 3177 || month < 1 || month > 12 ||
+      day < 1 || day > (month <= 6 ? 31 : 30)) return undefined;
+
+  const formatter = new Intl.DateTimeFormat('en-u-ca-persian-nu-latn', {
+    calendar: 'persian', numberingSystem: 'latn',
+    year: 'numeric', month: 'numeric', day: 'numeric',
+  });
+  const parts = (date: Date) => Object.fromEntries(
+    formatter.formatToParts(date).map(({ type, value }) => [type, Number(value)]),
+  );
+  // Locate the actual first day of the Persian year using the same ICU
+  // calendar as the display formatter, then verify the result by round trip.
+  const start = new Date(year + 621, 2, 1, 12);
+  for (let i = 0; i < 32; i++) {
+    const p = parts(start);
+    if (p.year === year && p.month === 1 && p.day === 1) {
+      const offset = (month <= 7 ? (month - 1) * 31 : 186 + (month - 7) * 30) + day - 1;
+      const result = new Date(start);
+      result.setDate(result.getDate() + offset);
+      result.setHours(0, 0, 0, 0);
+      const actual = parts(result);
+      return actual.year === year && actual.month === month && actual.day === day
+        ? result : undefined;
+    }
+    start.setDate(start.getDate() + 1);
+  }
+  return undefined;
+}
