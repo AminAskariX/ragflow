@@ -5,7 +5,7 @@ Base upstream commit: e978d9a75751564a3cf1b88d28413ad94cd5cd72.
 | Scope | Status |
 | --- | --- |
 | Persian i18next locale and language selector | Implemented, runtime integration pending full build |
-| 808 manually authored translation entries | Initial batch; untranslated keys intentionally fall back to English |
+| 1372 Persian translation entries | Core UI, skills, memories and selected configuration; untranslated keys intentionally fall back to English |
 | Root direction and machine-text isolation | Initial implementation; layout and popover review pending |
 | Jalali display in HomeCard and dataset creation/upload timestamps | Implemented, browser verification pending |
 | Jalali calendar selection | Standard non-editable day picker; custom formats/month/year/input modes unchanged |

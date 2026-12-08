@@ -106,7 +106,10 @@ i18n
     },
     supportedLngs: supportedLanguageCodes,
     resources,
-    fallbackLng: DEFAULT_LANGUAGE_CODE === LanguageAbbreviation.Fa ? LanguageAbbreviation.En : [DEFAULT_LANGUAGE_CODE, LanguageAbbreviation.En],
+    fallbackLng: (lng) =>
+      lng === LanguageAbbreviation.Fa || DEFAULT_LANGUAGE_CODE === LanguageAbbreviation.Fa
+        ? LanguageAbbreviation.En
+        : DEFAULT_LANGUAGE_CODE,
     interpolation: {
       escapeValue: false,
     },
