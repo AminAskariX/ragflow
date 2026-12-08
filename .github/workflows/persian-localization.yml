@@ -41,3 +41,32 @@ jobs:
         run: npm run build
         env:
           NODE_OPTIONS: --max-old-space-size=6144
+
+  upstream-type-baseline:
+    if: github.repository == 'AminAskariX/ragflow'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: e978d9a75751564a3cf1b88d28413ad94cd5cd72
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install upstream locked dependencies
+        working-directory: web
+        run: npm ci --no-audit --no-fund
+      - name: Check unmodified upstream TypeScript
+        working-directory: web
+        shell: bash
+        run: |
+          set -o pipefail
+          npm run type-check 2>&1 | tee ../upstream-typecheck.log
+      - name: Preserve baseline diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: upstream-typecheck
+          path: upstream-typecheck.log
+          if-no-files-found: ignore
