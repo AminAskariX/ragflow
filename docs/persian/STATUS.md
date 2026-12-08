@@ -8,8 +8,8 @@ Base upstream commit: e978d9a75751564a3cf1b88d28413ad94cd5cd72.
 | 3660/3660 locale keys | All keys in the pinned English locale represented; literal identifiers, two intentional empty source strings and technical contracts retained; semantic review and runtime CI pending |
 | Root direction and machine-text isolation | Root RTL and shared Select/DropdownMenu direction implemented; browser layout review pending |
 | Jalali display in HomeCard and dataset creation/upload timestamps | Implemented, browser verification pending |
-| Jalali calendar selection | Standard non-editable day picker; custom formats/month/year/input modes unchanged |
-| Vazirmatn | Uses locally installed font if available, Tahoma/Segoe UI fallback; bundled licensed font pending |
+| Jalali calendar selection | Standard day picker and standard editable date-only inputs; custom formats, editable date-time and month/year modes unchanged |
+| Vazirmatn | Bundled original variable WOFF2 v33.003, SIL OFL 1.1, with local CSS and license in public assets; browser/build verification pending |
 | Persian documentation and original vector diagrams | Implemented |
 | Hardcoded UI strings, RTL screens, date filters, Persian document processing | Pending; synthetic retrieval benchmark and offline evaluator added |
 | End-to-end tests, upstream review | Pending; fork CI locale validation available; locale validation, 16 date tests and production build passed on run 48108925866; 64 strict TypeScript diagnostics exactly match the pinned upstream baseline; current CI pending |
@@ -64,3 +64,10 @@ See [testing guide](TESTING.md) for reproduction and manual acceptance scope.
 - Run [48108925866](https://github.com/AminAskariX/ragflow/actions/runs/48108925866) confirmed the prior 3,201-key revision, 16 date tests, production build and exact parity of 64 TypeScript diagnostics with the pinned upstream base.
 - CI now enforces complete locale coverage and runs the translation batch tests and offline evaluator tests. The latest run has not yet been confirmed. See [benchmark guide](benchmark/README.md).
 - Remaining: full semantic review, hardcoded UI, browser RTL and accessibility testing, bundled licensed font, expanded Jalali date/filter support, actual Persian retrieval/OCR evaluation and upstream contribution. No stable release or upstream merge claimed.
+
+## 2026-12-09 — typed Jalali dates and self-hosted typography
+
+- Run [48176962577](https://github.com/AminAskariX/ragflow/actions/runs/48176962577) verified full locale coverage (3,660/3,660, no missing keys), interpolation/calendar checks, translation batch tests, four evaluator tests, 16 date tests, and a production build. The 64 TypeScript diagnostics exactly matched the pinned upstream baseline.
+- Added strict Persian civil-date parsing (Persian, Arabic-Indic and Latin numerals), invalid dates and leap-year rejection, round-trip conversion using Intl, and editable standard date-only inputs. Callbacks still emit Gregorian JS Date objects; commit is on blur/Enter. Custom formats, editable date-time, and month/year-only pickers are unchanged. Added 16 regression cases; their CI is pending.
+- Bundled Vazirmatn v33.003 variable WOFF2 directly from its official release tag; the original Git blob identity matches `a501289a85595158570b0c2badcb4608b042e748`. The unmodified SIL OFL 1.1 license is included in source and public production assets. CSS uses local assets, no external CDN or additional npm dependency.
+- Browser RTL/accessibility, visual verification of the bundled font, expanded date displays/filters, semantic review, and actual retrieval/OCR evaluation remain pending. The fork draft PR remains unmerged; the latest frontend build and tests must be confirmed before release.
