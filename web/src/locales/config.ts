@@ -3,6 +3,8 @@ import { CompilationTranslations } from '@/ee/locales/compilation';
 import { LanguageAbbreviation } from '@/constants/common';
 import storage from '@/utils/authorization-util';
 import dayjs from 'dayjs';
+import 'dayjs/locale/fa';
+import { isPersianLocale } from '@/utils/persian-locale';
 import i18n from 'i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { upperFirst } from 'lodash';
@@ -52,8 +54,12 @@ export const supportedLanguages = supportedLanguageCodes.map((code) => {
   };
 });
 
-export const DEFAULT_LANGUAGE_CODE =
-  import.meta.env.VITE_DEFAULT_LANGUAGE_CODE || LanguageAbbreviation.En;
+const normalizeLanguageCode = (lng: string) =>
+  isPersianLocale(lng) ? LanguageAbbreviation.Fa : lng;
+
+export const DEFAULT_LANGUAGE_CODE = normalizeLanguageCode(
+  import.meta.env.VITE_DEFAULT_LANGUAGE_CODE || LanguageAbbreviation.En,
+);
 
 // Enterprise customization overlays: the enterprise repository carries real
 // implementations under `web/src/ee/locales/`; upstream ships no-op stubs
@@ -107,7 +113,7 @@ i18n
     supportedLngs: supportedLanguageCodes,
     resources,
     fallbackLng: (lng) =>
-      lng === LanguageAbbreviation.Fa || DEFAULT_LANGUAGE_CODE === LanguageAbbreviation.Fa
+      isPersianLocale(lng) || DEFAULT_LANGUAGE_CODE === LanguageAbbreviation.Fa
         ? LanguageAbbreviation.En
         : DEFAULT_LANGUAGE_CODE,
     interpolation: {
@@ -116,7 +122,7 @@ i18n
   });
 
 export const loadLanguageAsync = async (lng: string): Promise<void> => {
-  const normalizedLng = /^fa(?:-|$)/i.test(lng) ? LanguageAbbreviation.Fa : lng;
+  const normalizedLng = normalizeLanguageCode(lng);
 
   if (i18n.hasResourceBundle(normalizedLng, 'translation')) {
     return;
@@ -150,7 +156,7 @@ export const changeLanguageAsync = async (
   options: { persist?: boolean } = {},
 ): Promise<void> => {
   const { persist = true } = options;
-  const normalizedLng = lng;
+  const normalizedLng = normalizeLanguageCode(lng);
 
   if (
     normalizedLng !== LanguageAbbreviation.En &&
@@ -159,13 +165,14 @@ export const changeLanguageAsync = async (
     await loadLanguageAsync(normalizedLng);
   }
 
+  // Do not persist a selection that failed to load.
+  if (!i18n.hasResourceBundle(normalizedLng, 'translation')) return;
+
+  await i18n.changeLanguage(normalizedLng);
+  updateDocumentLocale(normalizedLng);
   if (persist) {
     storage.setLanguage(normalizedLng);
   }
-
-  updateDocumentLocale(normalizedLng);
-
-  await i18n.changeLanguage(normalizedLng);
 };
 
 export const initLanguage = async (): Promise<void> => {
