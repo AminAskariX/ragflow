@@ -15,6 +15,16 @@ describe('Persian localization presentation', () => {
     expect(formatLocalizedDate(undefined, 'fa')).toBe('');
     expect(formatPersianDate(new Date(NaN))).toBe('');
   });
+  test('handles the leap day of 1403 and the next Nowruz', () => {
+    expect(formatPersianDate(new Date('2025-03-20T08:30:00Z'), 'Asia/Tehran')).toBe('۱۴۰۳/۱۲/۳۰ ۱۲:۰۰:۰۰');
+    expect(formatPersianDate(new Date('2025-03-21T08:30:00Z'), 'Asia/Tehran')).toBe('۱۴۰۴/۰۱/۰۱ ۱۲:۰۰:۰۰');
+  });
+  test('recognizes Persian regional aliases but not unrelated locales', () => {
+    expect(isPersianLocale('FA-ir')).toBe(true);
+    expect(isPersianLocale('fa-AF')).toBe(true);
+    expect(isPersianLocale('fas')).toBe(false);
+    expect(isPersianLocale(undefined)).toBe(false);
+  });
   test('normalizes both sets of localized digits without changing other characters', () => {
     expect(normalizePersianDigits('A-۰۰۱٢۳٤')).toBe('A-001234');
     expect(isPersianLocale('fa-IR')).toBe(true);
