@@ -5,8 +5,18 @@ import { Check, ChevronDown, ChevronUp } from 'lucide-react';
 import * as React from 'react';
 
 import { cn } from '@/lib/utils';
+import { isPersianLocale } from '@/utils/persian-locale';
+import { useTranslation } from 'react-i18next';
 
-const Select = SelectPrimitive.Root;
+const Select = ({ dir, ...props }: React.ComponentProps<typeof SelectPrimitive.Root>) => {
+  const { i18n } = useTranslation();
+  return (
+    <SelectPrimitive.Root
+      dir={dir ?? (isPersianLocale(i18n?.resolvedLanguage ?? i18n?.language) ? 'rtl' : undefined)}
+      {...props}
+    />
+  );
+};
 
 const SelectGroup = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Group>,
