@@ -33,4 +33,8 @@ The fork's CI also attempts the locked frontend installation, date tests, type c
 
 ## Typed Jalali civil dates
 
-Test editable standard date fields with `۱۴۰۳/۱۲/۳۰` (valid), `۱۴۰۴/۱۲/۳۰` (invalid), `1404-1-1`, and Arabic-Indic digits. Invalid input must not emit a new date. Valid input is committed on blur or Enter, and the callback receives a Gregorian JavaScript `Date` in browser local civil time. Custom formats, editable date-time, and month/year-only pickers are deliberately unchanged. Test under at least Asia/Tehran and UTC browser timezones.
+Test editable standard date fields with `۱۴۰۳/۱۲/۳۰` (valid), `۱۴۰۴/۱۲/۳۰` (invalid), `1404-1-1`, and Arabic-Indic digits. Invalid input must not emit a new date. Valid input is committed on blur or Enter, and the callback receives a Gregorian JavaScript `Date` in browser local civil time. Custom formats and month/year-only pickers are deliberately unchanged. Standard editable date-time fields also accept local Jalali civil time (e.g. `۱۴۰۳/۱۲/۳۰ ۲۳:۵۹:۵۹`). Invalid clock values and nonexistent local times are rejected. Test under at least Asia/Tehran and UTC browser timezones.
+
+## Persian filter matching and shared UI regressions
+
+Check Arabic/Persian yeh and kaf, Persian/Arabic/Latin digits, diacritics and ZWNJ when searching filter options. Selecting an option must send its exact original ID, not its normalized comparison value. Direction tests cover Tabs and RadioGroup defaults and explicit overrides, plus pagination labels and callbacks. Date input component tests exercise typed dates with calendar and time popups mocked; they are not browser visual acceptance tests.
