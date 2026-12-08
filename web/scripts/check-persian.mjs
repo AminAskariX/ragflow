@@ -6,7 +6,7 @@ const leaves=(o,p='')=>Object.entries(o).flatMap(([k,v])=>typeof v==='string'?[[
 const source=new Map(leaves(en.translation)),target=new Map(leaves(fa.translation));
 const placeholders=s=>(s.match(/\{\{[^{}]+\}\}|\{[a-zA-Z_][\w.-]*\}/g)??[]).sort();
 for(const [k,v] of target){
- assert.ok(source.has(k),'Unexpected key '+k);assert.ok(v.trim(),'Blank '+k);
+ assert.ok(source.has(k),'Unexpected key '+k);assert.ok(v.trim() || source.get(k)==='','Blank '+k);
  assert.deepEqual(placeholders(v),placeholders(source.get(k)),'Placeholder mismatch '+k);
  assert.ok(!/[يك]/.test(v),'Arabic yeh/kaf '+k);
 }
