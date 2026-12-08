@@ -3,7 +3,8 @@
 The independent locale check executes the real TypeScript dictionaries with Node 24, compares leaf keys and interpolation tokens, rejects Arabic yeh/kaf in authored Persian strings, and validates Nowruz at the Tehran midnight boundary. It reports actual coverage, not semantic translation quality.
 
 ```bash
-node web/scripts/check-persian.mjs
+node web/scripts/check-persian.mjs --require-complete
+node --test web/scripts/persian-translation-batch.test.mjs
 cd web
 npm ci
 npx jest --runInBand src/utils/__tests__/date.test.ts src/utils/__tests__/persian-locale.test.ts
@@ -20,11 +21,16 @@ The fork's CI also attempts the locked frontend installation, date tests, type c
 | ورود و تغییر زبان | فارسی، انگلیسی و حفظ انتخاب بعد از بازخوانی |
 | نوار کناری و منوها | ترتیب منطقی RTL، بدون هم‌پوشانی، فوکوس قابل مشاهده |
 | گفتگو | پیام فارسی با ایمیل، URL، Markdown و قطعه کد LTR |
-| تقویم | نوروز، اسفند کبیسه، تغییر ماه، انتخاب روز و تاریخ API بدون تغییر |
+| تقویم | نوروز، اسفند کبیسه، تغییر ماه، انتخاب روز، تایپ تاریخ فارسی/عربی/لاتین، رد تاریخ نامعتبر، Enter/blur، و تاریخ API بدون تغییر |
 | اسناد | بارگذاری PDF متنی فارسی و متن UTF-8؛ بررسی استخراج و قطعه‌بندی |
 | بازیابی | پرسش‌های فارسی با پاسخ مستند و استناد قابل بررسی |
+| فونت | بارگذاری محلی وزیرمتن بدون CDN، مجوز همراه خروجی، نمایش وزن‌های مختلف، بازگشت به فونت زبان دیگر |
 | پوسته و صفحه | روشن، تیره و عرض‌های ۳۶۰، ۷۶۸ و ۱۴۴۰ پیکسل |
 
 برای سنجش OCR، سند اسکن‌شده فارسی و نسخه متن‌دار همان سند را جدا آزمایش کنید. از مجموعه ساختگی و بدون اطلاعات شخصی استفاده کنید. نتیجه مدل بردارسازی و بازرتبه‌بندی وابسته به مدل انتخابی است. صرفاً RTL یا ترجمه رابط، کیفیت مدل را ثابت نمی‌کند.
 
 موارد انجام‌نشده را موفق اعلام نکنید. برای هر آزمون، کامیت، محیط، مدل، ورودی، انتظار و خروجی واقعی ثبت شود.
+
+## Typed Jalali civil dates
+
+Test editable standard date fields with `۱۴۰۳/۱۲/۳۰` (valid), `۱۴۰۴/۱۲/۳۰` (invalid), `1404-1-1`, and Arabic-Indic digits. Invalid input must not emit a new date. Valid input is committed on blur or Enter, and the callback receives a Gregorian JavaScript `Date` in browser local civil time. Custom formats, editable date-time, and month/year-only pickers are deliberately unchanged. Test under at least Asia/Tehran and UTC browser timezones.
