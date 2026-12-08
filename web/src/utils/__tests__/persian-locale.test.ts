@@ -1,5 +1,5 @@
 import { formatLocalizedDate, formatDate, formatStandardDate, formatIsoDateTime } from '../date';
-import { formatPersianDate, isPersianLocale, normalizePersianDigits } from '../persian-locale';
+import { formatPersianDate, isPersianLocale, normalizePersianDigits, parsePersianDateInput } from '../persian-locale';
 
 describe('Persian localization presentation', () => {
   const instant = new Date('2024-03-19T20:30:00Z');
@@ -29,5 +29,33 @@ describe('Persian localization presentation', () => {
     expect(normalizePersianDigits('A-۰۰۱٢۳٤')).toBe('A-001234');
     expect(isPersianLocale('fa-IR')).toBe(true);
     expect(isPersianLocale('ar')).toBe(false);
+  });
+});
+
+describe('Editable Persian civil dates', () => {
+  test.each([
+    ['۱۴۰۳/۰۱/۰۱', 2024, 2, 20],
+    ['۱۴۰۳/۱۲/۳۰', 2025, 2, 20],
+    ['1404-1-1', 2025, 2, 21],
+    ['١٤٠٤/٠٧/٠١', 2025, 8, 23],
+    ['1403/06/31', 2024, 8, 21],
+  ])('converts %s to a local Gregorian Date', (input, year, month, day) => {
+    const date = parsePersianDateInput(input);
+    expect(date).toBeDefined();
+    expect([date?.getFullYear(), date?.getMonth(), date?.getDate()]).toEqual([year, month, day]);
+    expect(formatStandardDate(date)).toBe(
+      String(year) + '-' + String(month + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0'),
+    );
+  });
+
+  test.each(['', '1404/12/30', '1404/07/31', '1404/00/01', '1404/13/01', '1404/01/00', '1404/01/32', 'abcd', '1404/01/01 12:00', '0000/01/01'])(
+    'rejects invalid date %s',
+    (input) => expect(parsePersianDateInput(input)).toBeUndefined(),
+  );
+
+  test('round trips a local civil date without changing its day at timezone boundaries', () => {
+    const original = new Date(2026, 11, 9, 0, 0, 0);
+    const parsed = parsePersianDateInput(formatPersianDate(original).slice(0, 10));
+    expect(parsed?.getTime()).toBe(original.getTime());
   });
 });
