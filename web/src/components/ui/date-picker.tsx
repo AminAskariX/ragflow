@@ -6,6 +6,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
+import { formatPersianDate, isPersianLocale } from '@/utils/persian-locale';
 import { Locale } from 'date-fns';
 import dayjs from 'dayjs';
 import {
@@ -65,7 +66,9 @@ const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
     },
     ref,
   ) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    // Keep custom formats, editable inputs, and month/year-only modes on their existing contract.
+    const persian = isPersianLocale(i18n.language) && picker === 'date' && !allowInput && !showTimeSelectOnly && dateFormat === 'YYYY-MM-DD' && timeFormat === 'HH:mm:ss' && !props.locale;
     const [open, setOpen] = useState(false);
     const [inputValue, setInputValue] = useState('');
     const [currentYear, setCurrentYear] = useState(() => {
@@ -99,16 +102,16 @@ const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
 
     const formattedValue = useMemo(() => {
       if (selectedDate && !isNaN(selectedDate.getTime())) {
-        return dayjs(selectedDate).format(displayFormat);
+        return persian ? formatPersianDate(selectedDate).slice(0, showTimeSelect ? undefined : 10) : dayjs(selectedDate).format(displayFormat);
       }
       return inputValue || '';
-    }, [selectedDate, displayFormat, inputValue]);
+    }, [selectedDate, displayFormat, inputValue, persian, showTimeSelect]);
 
     useEffect(() => {
       if (selectedDate && !isNaN(selectedDate.getTime())) {
-        setInputValue(dayjs(selectedDate).format(displayFormat));
+        setInputValue(persian ? formatPersianDate(selectedDate).slice(0, showTimeSelect ? undefined : 10) : dayjs(selectedDate).format(displayFormat));
       }
-    }, [selectedDate, displayFormat]);
+    }, [selectedDate, displayFormat, persian, showTimeSelect]);
 
     const handleDateSelect = (date: Date | undefined) => {
       if (date && selectedDate) {
@@ -336,7 +339,9 @@ const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
       </div>
     );
 
-    const renderDatePicker = () => (
+    const renderDatePicker = () => persian ? (
+      <Calendar persian mode="single" selected={selectedDate} defaultMonth={selectedDate} onSelect={handleDateSelect} onDayClick={() => { if (!showTimeSelect) setOpen(false); }} />
+    ) : (
       <>
         <Calendar
           mode="single"
@@ -407,6 +412,7 @@ const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
             <div className="relative">
               <Input
                 ref={ref}
+                dir="ltr"
                 value={formattedValue}
                 onChange={handleInputChange}
                 readOnly={!allowInput}
