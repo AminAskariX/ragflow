@@ -17,6 +17,7 @@ function Calendar({
   showOutsideDays = true,
   persian = false,
   components: userComponents,
+  locale,
   ...props
 }: React.ComponentProps<typeof DayPicker> & { persian?: boolean }) {
   const defaultClassNames = {
@@ -83,17 +84,27 @@ function Calendar({
     ...userComponents,
   };
 
-  const Picker = persian ? PersianDayPicker : DayPicker;
-  return (
-    <Picker
-      showOutsideDays={showOutsideDays}
-      className={cn('w-fit', className)}
-      classNames={mergedClassNames}
-      components={mergedComponents}
-      {...props}
-      {...(persian ? { dir: 'rtl' as const, numerals: 'arabext' as const } : {})}
-    />
-  );
+  const sharedProps = {
+    showOutsideDays,
+    className: cn('w-fit', className),
+    classNames: mergedClassNames,
+    components: mergedComponents,
+  };
+
+  // The Persian entry point requires a full locale, while the Gregorian
+  // picker accepts a partial locale. Let the Persian adapter supply its own.
+  if (persian) {
+    return (
+      <PersianDayPicker
+        {...sharedProps}
+        {...props}
+        dir="rtl"
+        numerals="arabext"
+      />
+    );
+  }
+
+  return <DayPicker {...sharedProps} {...props} locale={locale} />;
 }
 
 export { Calendar, type DateRange };
