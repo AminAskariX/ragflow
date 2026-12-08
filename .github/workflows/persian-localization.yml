@@ -1,10 +1,11 @@
 name: Persian localization checks
 on:
+  workflow_dispatch:
   push:
     branches: ['feat/persian-localization']
     paths: ['web/**', '.github/workflows/persian-localization.yml']
   pull_request:
-    paths: ['web/src/locales/fa.ts', 'web/src/utils/persian-locale.ts', 'web/scripts/check-persian.mjs']
+    paths: ['web/**', '.github/workflows/persian-localization.yml']
 permissions:
   contents: read
 jobs:
