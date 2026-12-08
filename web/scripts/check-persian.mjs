@@ -20,4 +20,7 @@ if (process.argv.includes('--missing')) {
   console.log(JSON.stringify(Object.fromEntries(missing), null, 2));
   process.exit(0);
 }
+if (process.argv.includes('--require-complete')) {
+  assert.deepEqual([...source.keys()].filter(k=>!target.has(k)), [], 'Missing Persian locale keys');
+}
 console.log(JSON.stringify({translated:target.size,total:source.size,missing:source.size-target.size,coverage:Math.round(10000*target.size/source.size)/100,calendar:'pass',placeholders:'pass'},null,2));
