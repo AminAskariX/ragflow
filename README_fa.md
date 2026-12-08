@@ -84,4 +84,8 @@ node web/scripts/check-persian.mjs
 
 **مشارکت فارسی‌سازی: م. امین عسکری | [AminAskariX.ir](https://AminAskariX.ir)**
 
+**PERSIAN ROOTS. DIGITAL FUTURE.**
+
+*ریشه‌های ایرانی، آینده دیجیتال.*
+
 </div>
