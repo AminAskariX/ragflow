@@ -44,7 +44,7 @@ jobs:
         id: install
         run: npm ci --no-audit --no-fund
       - name: Run date, Persian presentation, connector, RTL and filter tests
-        run: npx --no-install jest --runInBand --no-cache src/utils/__tests__/date.test.ts src/utils/__tests__/persian-locale.test.ts src/pages/user-setting/data-source/log-summary.test.tsx src/components/ui/persian-direction.test.tsx src/components/list-filter-bar/__tests__/filter-popover.test.tsx
+        run: npx --no-install jest --runInBand --no-cache src/utils/__tests__/date.test.ts src/utils/__tests__/persian-locale.test.ts src/pages/user-setting/data-source/log-summary.test.tsx src/components/ui/persian-direction.test.tsx src/components/ui/persian-date-picker.test.tsx src/components/list-filter-bar/__tests__/filter-popover.test.tsx
       - name: Type check
         run: npm run type-check
       - name: Build production web frontend
