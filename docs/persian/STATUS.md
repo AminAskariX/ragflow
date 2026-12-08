@@ -5,14 +5,14 @@ Base upstream commit: e978d9a75751564a3cf1b88d28413ad94cd5cd72.
 | Scope | Status |
 | --- | --- |
 | Persian i18next locale and language selector | Implemented with fa-IR/fa-AF alias normalization; runtime integration pending full build |
-| 2079 Persian translation entries | Core UI, skills, memories, dataset configuration, chat, sandbox management, data connectors and agent workflow tools; untranslated keys intentionally fall back to English |
-| Root direction and machine-text isolation | Initial implementation; layout and popover review pending |
+| 2352 Persian translation entries | Core UI, skills, memories, dataset configuration, chat, sandbox management, data connectors and agent workflow tools; untranslated keys intentionally fall back to English |
+| Root direction and machine-text isolation | Root RTL and shared Select/DropdownMenu direction implemented; browser layout review pending |
 | Jalali display in HomeCard and dataset creation/upload timestamps | Implemented, browser verification pending |
 | Jalali calendar selection | Standard non-editable day picker; custom formats/month/year/input modes unchanged |
 | Vazirmatn | Uses locally installed font if available, Tahoma/Segoe UI fallback; bundled licensed font pending |
 | Persian documentation and original vector diagrams | Implemented |
 | Complete translation, RTL screens, date filters, Persian document processing | Pending |
-| End-to-end tests, upstream review | Pending; fork CI locale validation available; locale validation and 16 date tests passed on the previous revision; strict type check failed; new run pending |
+| End-to-end tests, upstream review | Pending; fork CI locale validation available; locale validation, 16 date tests and production build passed on revision 6254e4e; 64 strict TypeScript diagnostics remain; pinned upstream baseline job added |
 
 Run `node web/scripts/check-persian.mjs` with Node 24 to obtain exact current coverage and validate placeholders and calendar boundaries. The script does not claim semantic accuracy. Never label this branch a complete Persian release before full coverage and runtime tests.
 
@@ -34,3 +34,11 @@ See [testing guide](TESTING.md) for reproduction and manual acceptance scope.
 - Previous CI run [48098306737](https://github.com/AminAskariX/ragflow/actions/runs/48098306737): dictionary validation passed (1,550/3,660; 42.35%); both date test suites passed, 16 tests total. Strict type check reported 65 diagnostics, including one in the modified calendar wrapper and 64 outside the tracked localization file paths. An independent baseline type check is still needed before attributing the latter to upstream.
 - Separated Gregorian and Persian DayPicker locale contracts to address the calendar diagnostic. The new CI workflow attempts the production build after successful dependency installation even if strict type checking fails; the type-check failure remains visible and is not suppressed.
 - New CI run [48099085874](https://github.com/AminAskariX/ragflow/actions/runs/48099085874) is pending completion. No release or upstream merge has been claimed.
+
+## 2026-12-08 — knowledge compilation, settings and RTL primitives
+
+- Added 273 entries (109 knowledge compilation, 3 LLM tools, 161 settings): wiki, graph, navigation, claims, account preferences, bot channels, model and OCR provider controls. All new entries checked for matching interpolation tokens and Persian character rules before committing.
+- Total authored Persian leaf strings: 2,352 of 3,660 (64.26% against the previous CI denominator). Latest full validation pending.
+- Run [48099085874](https://github.com/AminAskariX/ragflow/actions/runs/48099085874) verified 2,079 translations (56.80%), all 16 date tests and a successful production build. Strict type checking still returned 64 diagnostics; none in the tracked localization source paths at that revision. The earlier Persian calendar diagnostic is absent.
+- Shared Radix Select and DropdownMenu now derive direction from active Persian language while preserving explicit direction overrides; submenu chevron and indentation use RTL-aware presentation. Browser interaction and accessibility checks are still required.
+- Added a separate strict type-check job on the exact unmodified upstream base commit, with diagnostic artifact retention, to distinguish pre-existing errors from localization regressions. Its result has not yet been verified.
