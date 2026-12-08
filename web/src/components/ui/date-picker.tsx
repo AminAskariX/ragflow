@@ -6,7 +6,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
-import { formatPersianDate, isPersianLocale, parsePersianDateInput } from '@/utils/persian-locale';
+import { formatPersianDate, isPersianLocale, parsePersianDateInput, parsePersianDateTimeInput } from '@/utils/persian-locale';
 import { Locale } from 'date-fns';
 import dayjs from 'dayjs';
 import {
@@ -71,8 +71,8 @@ const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
     ref,
   ) => {
     const { t, i18n } = useTranslation();
-    // Custom formats, editable date-time and month/year-only modes keep their existing contract.
-    const persian = isPersianLocale(i18n?.language) && picker === 'date' && (!allowInput || !showTimeSelect) && !showTimeSelectOnly && dateFormat === 'YYYY-MM-DD' && timeFormat === 'HH:mm:ss' && !props.locale;
+    // Custom formats and month/year-only modes keep their existing contract.
+    const persian = isPersianLocale(i18n?.language) && picker === 'date' && !showTimeSelectOnly && dateFormat === 'YYYY-MM-DD' && timeFormat === 'HH:mm:ss' && !props.locale;
     const persianEditable = persian && allowInput;
     const [open, setOpen] = useState(false);
     const [inputValue, setInputValue] = useState('');
@@ -122,30 +122,20 @@ const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
     }, [selectedDate, displayFormat, persian, showTimeSelect]);
 
     const handleDateSelect = (date: Date | undefined) => {
-      if (date && selectedDate) {
-        const valueDate = dayjs(selectedDate);
-        date.setHours(valueDate.hour());
-        date.setMinutes(valueDate.minute());
-        date.setSeconds(valueDate.second());
+      if (!date) { onChange?.(undefined); return; }
+      if (date.getFullYear() < minYear || date.getFullYear() > maxYear) return;
+      const next = new Date(date);
+      if (selectedDate) {
+        next.setHours(selectedDate.getHours(), selectedDate.getMinutes(), selectedDate.getSeconds(), selectedDate.getMilliseconds());
       }
-      onChange?.(date);
+      onChange?.(next);
     };
 
     const handleTimeSelect = (date: Date | undefined) => {
-      const valueDate = dayjs(selectedDate);
-      if (selectedDate) {
-        date?.setFullYear(valueDate.year());
-        date?.setMonth(valueDate.month());
-        date?.setDate(valueDate.date());
-      }
-      if (date) {
-        onChange?.(date);
-      } else {
-        valueDate?.hour(0);
-        valueDate?.minute(0);
-        valueDate?.second(0);
-        onChange?.(valueDate.toDate());
-      }
+      const next = new Date(selectedDate ?? date ?? new Date());
+      next.setHours(date?.getHours() ?? 0, date?.getMinutes() ?? 0, date?.getSeconds() ?? 0, 0);
+      if (next.getFullYear() < minYear || next.getFullYear() > maxYear) return;
+      onChange?.(next);
     };
 
     const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -162,19 +152,23 @@ const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
 
     const parsedPersianInput = useMemo(() => {
       if (!persianEditable || !inputValue.trim()) return undefined;
-      const date = parsePersianDateInput(inputValue);
+      const date = showTimeSelect ? parsePersianDateTimeInput(inputValue) : parsePersianDateInput(inputValue);
       if (!date || date.getFullYear() < minYear || date.getFullYear() > maxYear) return undefined;
       return date;
-    }, [persianEditable, inputValue, minYear, maxYear]);
+    }, [persianEditable, inputValue, minYear, maxYear, showTimeSelect]);
 
     const handleInputBlur = (event: FocusEvent<HTMLInputElement>) => {
       if (persianEditable) {
         if (!event.currentTarget.value.trim()) {
           onChange?.(undefined);
         } else if (parsedPersianInput) {
-          setInputValue(formatPersianDate(parsedPersianInput).slice(0, 10));
-          if (!selectedDate || parsedPersianInput.getTime() !== selectedDate.getTime()) {
-            onChange?.(parsedPersianInput);
+          const next = new Date(parsedPersianInput);
+          if (!showTimeSelect && selectedDate) {
+            next.setHours(selectedDate.getHours(), selectedDate.getMinutes(), selectedDate.getSeconds(), selectedDate.getMilliseconds());
+          }
+          setInputValue(formatPersianDate(next).slice(0, showTimeSelect ? undefined : 10));
+          if (!selectedDate || next.getTime() !== selectedDate.getTime()) {
+            onChange?.(next);
           }
         }
       }
@@ -377,7 +371,7 @@ const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
     );
 
     const renderDatePicker = () => persian ? (
-      <Calendar persian mode="single" selected={selectedDate} defaultMonth={selectedDate} onSelect={handleDateSelect} onDayClick={() => { if (!showTimeSelect) setOpen(false); }} />
+      <Calendar persian mode="single" selected={selectedDate} defaultMonth={selectedDate} disabled={[{ before: new Date(minYear, 0, 1) }, { after: new Date(maxYear, 11, 31) }]} onSelect={handleDateSelect} onDayClick={() => { if (!showTimeSelect) setOpen(false); }} />
     ) : (
       <>
         <Calendar
@@ -456,7 +450,7 @@ const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
                 onKeyDown={handleInputKeyDown}
                 aria-invalid={persianEditable && !!inputValue.trim() && !parsedPersianInput ? true : undefined}
                 readOnly={!allowInput}
-                placeholder={placeholder}
+                placeholder={placeholder ?? (persianEditable ? (showTimeSelect ? '۱۴۰۴/۰۱/۰۱ ۱۲:۰۰:۰۰' : '۱۴۰۴/۰۱/۰۱') : undefined)}
                 className={cn(
                   'bg-bg-card hover:text-text-primary border-border-button w-full justify-between px-3 font-normal outline-offset-0 outline-none focus-visible:outline-[3px]',
                   allowInput ? 'cursor-text' : 'cursor-pointer',

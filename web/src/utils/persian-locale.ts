@@ -57,3 +57,22 @@ export function parsePersianDateInput(value: string): Date | undefined {
   }
   return undefined;
 }
+
+/** Parse an explicit Jalali date and wall-clock time in the browser's timezone. */
+export function parsePersianDateTimeInput(value: string): Date | undefined {
+  const match = /^(\d{4}[/-]\d{1,2}[/-]\d{1,2})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(
+    normalizePersianDigits(value.trim()),
+  );
+  if (!match) return undefined;
+  const [, civil, h, m, s = '0'] = match;
+  const hour = Number(h), minute = Number(m), second = Number(s);
+  if (hour > 23 || minute > 59 || second > 59) return undefined;
+  const date = parsePersianDateInput(civil);
+  if (!date) return undefined;
+  const [year, month, day] = [date.getFullYear(), date.getMonth(), date.getDate()];
+  date.setHours(hour, minute, second, 0);
+  // Reject nonexistent local times (DST gaps) instead of silently shifting them.
+  return date.getFullYear() === year && date.getMonth() === month &&
+    date.getDate() === day && date.getHours() === hour &&
+    date.getMinutes() === minute && date.getSeconds() === second ? date : undefined;
+}

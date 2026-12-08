@@ -1,5 +1,5 @@
 import { formatLocalizedDate, formatDate, formatStandardDate, formatIsoDateTime } from '../date';
-import { formatPersianDate, isPersianLocale, normalizePersianDigits, parsePersianDateInput } from '../persian-locale';
+import { formatPersianDate, isPersianLocale, normalizePersianDigits, parsePersianDateInput, parsePersianDateTimeInput } from '../persian-locale';
 
 describe('Persian localization presentation', () => {
   const instant = new Date('2024-03-19T20:30:00Z');
@@ -57,5 +57,19 @@ describe('Editable Persian civil dates', () => {
     const original = new Date(2026, 11, 9, 0, 0, 0);
     const parsed = parsePersianDateInput(formatPersianDate(original).slice(0, 10));
     expect(parsed?.getTime()).toBe(original.getTime());
+  });
+});
+
+describe('Editable Persian date-time', () => {
+  test.each(['۱۴۰۳/۱۲/۳۰ ۲۳:۵۹:۵۹', '1403-12-30 23:59:59', '١٤٠٣/١٢/٣٠ ٢٣:٥٩:٥٩'])('parses %s as local civil time', (input) => {
+    const date = parsePersianDateTimeInput(input);
+    expect(date).toBeDefined();
+    expect([date?.getFullYear(), date?.getMonth(), date?.getDate(), date?.getHours(), date?.getMinutes(), date?.getSeconds()]).toEqual([2025, 2, 20, 23, 59, 59]);
+  });
+  test('accepts optional seconds', () => {
+    expect(parsePersianDateTimeInput('1404/01/01 8:30')?.getSeconds()).toBe(0);
+  });
+  test.each(['1404/12/30 12:00', '1404/01/01 24:00', '1404/01/01 12:60', '1404/01/01 12:00:60', '1404/01/01', '1404/01/01 12:00Z'])('rejects invalid or ambiguous %s', (input) => {
+    expect(parsePersianDateTimeInput(input)).toBeUndefined();
   });
 });
