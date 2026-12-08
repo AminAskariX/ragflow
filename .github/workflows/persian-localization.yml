@@ -16,3 +16,25 @@ jobs:
         with:
           node-version: 24
       - run: node web/scripts/check-persian.mjs
+  web-build:
+    if: github.repository == 'AminAskariX/ragflow'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install existing locked web dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Run existing date tests and Persian presentation tests
+        run: npx --no-install jest --runInBand --no-cache src/utils/__tests__/date.test.ts src/utils/__tests__/persian-locale.test.ts
+      - name: Type check
+        run: npm run type-check
+      - name: Build production web frontend
+        run: npm run build
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144

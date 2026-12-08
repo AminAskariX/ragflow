@@ -68,7 +68,7 @@ const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
   ) => {
     const { t, i18n } = useTranslation();
     // Keep custom formats, editable inputs, and month/year-only modes on their existing contract.
-    const persian = isPersianLocale(i18n.language) && picker === 'date' && !allowInput && !showTimeSelectOnly && dateFormat === 'YYYY-MM-DD' && timeFormat === 'HH:mm:ss' && !props.locale;
+    const persian = isPersianLocale(i18n?.language) && picker === 'date' && !allowInput && !showTimeSelectOnly && dateFormat === 'YYYY-MM-DD' && timeFormat === 'HH:mm:ss' && !props.locale;
     const [open, setOpen] = useState(false);
     const [inputValue, setInputValue] = useState('');
     const [currentYear, setCurrentYear] = useState(() => {

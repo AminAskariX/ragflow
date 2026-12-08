@@ -188,7 +188,7 @@ export function DatasetTable({
         <PaginatedTableLayout
           footerLeading={
             <ResourceMetadata
-              createTime={formatDatasetCreateTime(knowledgeBase?.create_time, i18n.language)}
+              createTime={formatDatasetCreateTime(knowledgeBase?.create_time, i18n?.language)}
               items={metadataItems}
             />
           }

@@ -12,8 +12,10 @@ Base upstream commit: e978d9a75751564a3cf1b88d28413ad94cd5cd72.
 | Vazirmatn | Uses locally installed font if available, Tahoma/Segoe UI fallback; bundled licensed font pending |
 | Persian documentation and original vector diagrams | Implemented |
 | Complete translation, RTL screens, date filters, Persian document processing | Pending |
-| End-to-end tests, upstream review | Pending |
+| End-to-end tests, upstream review | Pending; fork CI locale validation available; full frontend build workflow added |
 
 Run `node web/scripts/check-persian.mjs` with Node 24 to obtain exact current coverage and validate placeholders and calendar boundaries. The script does not claim semantic accuracy. Never label this branch a complete Persian release before full coverage and runtime tests.
 
 مبنای توسعه همان کامیت بالادست است؛ رشته‌های ناقص عمداً در فایل فارسی تعریف نمی‌شوند تا زبان انگلیسی جایگزین شود. هدف تکمیل و بازبینی مستقل همه صفحات است، نه صرفاً نمایش RTL.
+
+See [testing guide](TESTING.md) for reproduction and manual acceptance scope.

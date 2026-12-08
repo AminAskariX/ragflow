@@ -164,7 +164,7 @@ export function useDatasetTableColumns({
             dir="ltr"
             dateTime={new Date(row.getValue('create_time')).toISOString()}
           >
-            {formatLocalizedDate(row.getValue('create_time'), i18n.language)}
+            {formatLocalizedDate(row.getValue('create_time'), i18n?.language)}
           </time>
         ),
       },
@@ -287,7 +287,7 @@ export function useDatasetTableColumns({
     ],
     [
       t,
-      i18n.language,
+      i18n?.language,
       navigateToChunkParsedResult,
       showChangeParserModal,
       showRenameModal,

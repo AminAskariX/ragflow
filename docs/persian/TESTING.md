@@ -1,0 +1,30 @@
+# Testing Persian localization / آزمون فارسی‌سازی
+
+The independent locale check executes the real TypeScript dictionaries with Node 24, compares leaf keys and interpolation tokens, rejects Arabic yeh/kaf in authored Persian strings, and validates Nowruz at the Tehran midnight boundary. It reports actual coverage, not semantic translation quality.
+
+```bash
+node web/scripts/check-persian.mjs
+cd web
+npm ci
+npx jest --runInBand src/utils/__tests__/date.test.ts src/utils/__tests__/persian-locale.test.ts
+npm run type-check
+npm run build
+```
+
+The fork's CI also attempts the locked frontend installation, date tests, type check and production build. These checks do not replace end-to-end testing against a running server.
+
+## چک‌لیست بازبینی واقعی
+
+| حوزه | معیار پذیرش |
+| --- | --- |
+| ورود و تغییر زبان | فارسی، انگلیسی و حفظ انتخاب بعد از بازخوانی |
+| نوار کناری و منوها | ترتیب منطقی RTL، بدون هم‌پوشانی، فوکوس قابل مشاهده |
+| گفتگو | پیام فارسی با ایمیل، URL، Markdown و قطعه کد LTR |
+| تقویم | نوروز، اسفند کبیسه، تغییر ماه، انتخاب روز و تاریخ API بدون تغییر |
+| اسناد | بارگذاری PDF متنی فارسی و متن UTF-8؛ بررسی استخراج و قطعه‌بندی |
+| بازیابی | پرسش‌های فارسی با پاسخ مستند و استناد قابل بررسی |
+| پوسته و صفحه | روشن، تیره و عرض‌های ۳۶۰، ۷۶۸ و ۱۴۴۰ پیکسل |
+
+برای سنجش OCR، سند اسکن‌شده فارسی و نسخه متن‌دار همان سند را جدا آزمایش کنید. از مجموعه ساختگی و بدون اطلاعات شخصی استفاده کنید. نتیجه مدل بردارسازی و بازرتبه‌بندی وابسته به مدل انتخابی است. صرفاً RTL یا ترجمه رابط، کیفیت مدل را ثابت نمی‌کند.
+
+موارد انجام‌نشده را موفق اعلام نکنید. برای هر آزمون، کامیت، محیط، مدل، ورودی، انتظار و خروجی واقعی ثبت شود.

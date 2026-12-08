@@ -6,7 +6,7 @@
 
 **موتور متن‌باز بازیابی دانش و ساخت عامل هوش مصنوعی**
 
-[English](README.md) · [مستندات اصلی](https://ragflow.io/docs/dev/) · [پیشرفت فارسی‌سازی](docs/persian/STATUS.md) · [راهنمای مشارکت](docs/persian/CONTRIBUTING.md)
+[English](README.md) · [مستندات اصلی](https://ragflow.io/docs/dev/) · [پیشرفت فارسی‌سازی](docs/persian/STATUS.md) · [راهنمای مشارکت](docs/persian/CONTRIBUTING.md) · [آزمون‌ها](docs/persian/TESTING.md)
 
 </div>
 

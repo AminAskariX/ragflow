@@ -44,7 +44,7 @@ interface IProps {
 
 function Time({ time }: { time: string | number | undefined }) {
   const { i18n } = useTranslation();
-  return <p className="text-sm truncate" dir="ltr">{formatLocalizedDate(time, i18n.language)}</p>;
+  return <p className="text-sm truncate" dir="ltr">{formatLocalizedDate(time, i18n?.language)}</p>;
 }
 
 export function HomeCard({

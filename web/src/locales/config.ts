@@ -116,7 +116,7 @@ i18n
   });
 
 export const loadLanguageAsync = async (lng: string): Promise<void> => {
-  const normalizedLng = lng;
+  const normalizedLng = /^fa(?:-|$)/i.test(lng) ? LanguageAbbreviation.Fa : lng;
 
   if (i18n.hasResourceBundle(normalizedLng, 'translation')) {
     return;
@@ -160,10 +160,10 @@ export const changeLanguageAsync = async (
   }
 
   if (persist) {
-    storage.setLanguage(lng);
+    storage.setLanguage(normalizedLng);
   }
 
-  updateDocumentLocale(lng);
+  updateDocumentLocale(normalizedLng);
 
   await i18n.changeLanguage(normalizedLng);
 };
