@@ -5,14 +5,14 @@ Base upstream commit: e978d9a75751564a3cf1b88d28413ad94cd5cd72.
 | Scope | Status |
 | --- | --- |
 | Persian i18next locale and language selector | Implemented with fa-IR/fa-AF alias normalization; runtime integration pending full build |
-| 1550 Persian translation entries | Core UI, skills, memories, dataset configuration, chat, sandbox management and selected configuration; untranslated keys intentionally fall back to English |
+| 2079 Persian translation entries | Core UI, skills, memories, dataset configuration, chat, sandbox management, data connectors and agent workflow tools; untranslated keys intentionally fall back to English |
 | Root direction and machine-text isolation | Initial implementation; layout and popover review pending |
 | Jalali display in HomeCard and dataset creation/upload timestamps | Implemented, browser verification pending |
 | Jalali calendar selection | Standard non-editable day picker; custom formats/month/year/input modes unchanged |
 | Vazirmatn | Uses locally installed font if available, Tahoma/Segoe UI fallback; bundled licensed font pending |
 | Persian documentation and original vector diagrams | Implemented |
 | Complete translation, RTL screens, date filters, Persian document processing | Pending |
-| End-to-end tests, upstream review | Pending; fork CI locale validation available; full frontend build workflow added; no push runs returned for the localization update |
+| End-to-end tests, upstream review | Pending; fork CI locale validation available; locale validation and 16 date tests passed on the previous revision; strict type check failed; new run pending |
 
 Run `node web/scripts/check-persian.mjs` with Node 24 to obtain exact current coverage and validate placeholders and calendar boundaries. The script does not claim semantic accuracy. Never label this branch a complete Persian release before full coverage and runtime tests.
 
@@ -26,3 +26,11 @@ See [testing guide](TESTING.md) for reproduction and manual acceptance scope.
 - Canonicalized Persian language aliases and kept document direction, active language and storage synchronized after a successful resource load.
 - Added regression cases for the leap day of 1403, Nowruz 1404 and regional locale aliases. Expected calendar dates were independently checked using Intl; full Jest and web build execution remain unverified.
 - Remaining work: detailed agent/flow and provider settings translations, hardcoded UI strings, RTL and portal layout, bundled licensed font, full CI and Persian retrieval/OCR evaluation.
+
+## 2026-12-08 — connectors, agent tools and CI follow-up
+
+- Added 529 Persian entries (209 in settings and 320 in flow), covering connector authentication, external services, branching, loops, exceptions, OCR controls, search providers, translation tools and document generation.
+- Total authored Persian leaf strings: 2,079 of 3,660 English leaf strings (56.80% against the previous CI denominator). Latest full dictionary validation is pending.
+- Previous CI run [48098306737](https://github.com/AminAskariX/ragflow/actions/runs/48098306737): dictionary validation passed (1,550/3,660; 42.35%); both date test suites passed, 16 tests total. Strict type check reported 65 diagnostics, including one in the modified calendar wrapper and 64 outside the tracked localization file paths. An independent baseline type check is still needed before attributing the latter to upstream.
+- Separated Gregorian and Persian DayPicker locale contracts to address the calendar diagnostic. The new CI workflow attempts the production build after successful dependency installation even if strict type checking fails; the type-check failure remains visible and is not suppressed.
+- New CI run [48099085874](https://github.com/AminAskariX/ragflow/actions/runs/48099085874) is pending completion. No release or upstream merge has been claimed.
