@@ -6,7 +6,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
-import { formatPersianDate, isPersianLocale } from '@/utils/persian-locale';
+import { formatPersianDate, isPersianLocale, parsePersianDateInput } from '@/utils/persian-locale';
 import { Locale } from 'date-fns';
 import dayjs from 'dayjs';
 import {
@@ -16,6 +16,8 @@ import {
 } from 'lucide-react';
 import {
   ChangeEvent,
+  FocusEvent,
+  KeyboardEvent,
   forwardRef,
   InputHTMLAttributes,
   useEffect,
@@ -62,13 +64,16 @@ const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
       minYear = 1900,
       maxYear = 2100,
       placeholder,
+      onBlur,
+      onKeyDown,
       ...props
     },
     ref,
   ) => {
     const { t, i18n } = useTranslation();
-    // Keep custom formats, editable inputs, and month/year-only modes on their existing contract.
-    const persian = isPersianLocale(i18n?.language) && picker === 'date' && !allowInput && !showTimeSelectOnly && dateFormat === 'YYYY-MM-DD' && timeFormat === 'HH:mm:ss' && !props.locale;
+    // Custom formats, editable date-time and month/year-only modes keep their existing contract.
+    const persian = isPersianLocale(i18n?.language) && picker === 'date' && (!allowInput || !showTimeSelect) && !showTimeSelectOnly && dateFormat === 'YYYY-MM-DD' && timeFormat === 'HH:mm:ss' && !props.locale;
+    const persianEditable = persian && allowInput;
     const [open, setOpen] = useState(false);
     const [inputValue, setInputValue] = useState('');
     const [currentYear, setCurrentYear] = useState(() => {
@@ -101,15 +106,18 @@ const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
     }, [picker, dateFormat, timeFormat, showTimeSelect, showTimeSelectOnly]);
 
     const formattedValue = useMemo(() => {
+      if (persianEditable) return inputValue;
       if (selectedDate && !isNaN(selectedDate.getTime())) {
         return persian ? formatPersianDate(selectedDate).slice(0, showTimeSelect ? undefined : 10) : dayjs(selectedDate).format(displayFormat);
       }
-      return inputValue || '';
-    }, [selectedDate, displayFormat, inputValue, persian, showTimeSelect]);
+      return persian ? '' : inputValue || '';
+    }, [selectedDate, displayFormat, inputValue, persian, persianEditable, showTimeSelect]);
 
     useEffect(() => {
       if (selectedDate && !isNaN(selectedDate.getTime())) {
         setInputValue(persian ? formatPersianDate(selectedDate).slice(0, showTimeSelect ? undefined : 10) : dayjs(selectedDate).format(displayFormat));
+      } else if (persian) {
+        setInputValue('');
       }
     }, [selectedDate, displayFormat, persian, showTimeSelect]);
 
@@ -144,11 +152,40 @@ const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
       const newValue = e.target.value;
       setInputValue(newValue);
 
-      if (allowInput) {
+      if (allowInput && !persianEditable) {
         const parsed = dayjs(newValue, displayFormat, true);
         if (parsed.isValid()) {
           onChange?.(parsed.toDate());
         }
+      }
+    };
+
+    const parsedPersianInput = useMemo(() => {
+      if (!persianEditable || !inputValue.trim()) return undefined;
+      const date = parsePersianDateInput(inputValue);
+      if (!date || date.getFullYear() < minYear || date.getFullYear() > maxYear) return undefined;
+      return date;
+    }, [persianEditable, inputValue, minYear, maxYear]);
+
+    const handleInputBlur = (event: FocusEvent<HTMLInputElement>) => {
+      if (persianEditable) {
+        if (!event.currentTarget.value.trim()) {
+          onChange?.(undefined);
+        } else if (parsedPersianInput) {
+          setInputValue(formatPersianDate(parsedPersianInput).slice(0, 10));
+          if (!selectedDate || parsedPersianInput.getTime() !== selectedDate.getTime()) {
+            onChange?.(parsedPersianInput);
+          }
+        }
+      }
+      onBlur?.(event);
+    };
+
+    const handleInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+      onKeyDown?.(event);
+      if (persianEditable && event.key === 'Enter' && !event.defaultPrevented) {
+        event.preventDefault();
+        event.currentTarget.blur();
       }
     };
 
@@ -415,17 +452,21 @@ const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
                 dir="ltr"
                 value={formattedValue}
                 onChange={handleInputChange}
+                onBlur={handleInputBlur}
+                onKeyDown={handleInputKeyDown}
+                aria-invalid={persianEditable && !!inputValue.trim() && !parsedPersianInput ? true : undefined}
                 readOnly={!allowInput}
                 placeholder={placeholder}
                 className={cn(
                   'bg-bg-card hover:text-text-primary border-border-button w-full justify-between px-3 font-normal outline-offset-0 outline-none focus-visible:outline-[3px]',
                   allowInput ? 'cursor-text' : 'cursor-pointer',
+                  persianEditable && 'aria-invalid:border-red-500',
                   className,
                 )}
                 {...props}
               />
               <CalendarIcon
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground/80 group-hover:text-foreground shrink-0 transition-colors pointer-events-none"
+                className="absolute end-3 top-1/2 transform -translate-y-1/2 text-muted-foreground/80 group-hover:text-foreground shrink-0 transition-colors pointer-events-none"
                 size={16}
               />
             </div>
@@ -445,7 +486,7 @@ const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
               <Button
                 variant="ghost"
                 type="button"
-                className="text-sm mr-2"
+                className="text-sm me-2"
                 onClick={() => {
                   onChange?.(undefined);
                   setInputValue('');
