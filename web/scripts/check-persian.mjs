@@ -15,4 +15,9 @@ assert.equal(formatPersianDate(new Date('2024-03-19T20:30:00Z'),'Asia/Tehran'),'
 assert.equal(formatPersianDate(new Date(NaN)),'');
 assert.equal(normalizePersianDigits('۰۱۲٣٤۵۶۷۸۹'),'0123456789');
 assert.equal(isPersianLocale('fa-IR'),true);assert.equal(isPersianLocale('en'),false);
+if (process.argv.includes('--missing')) {
+  const missing = [...source].filter(([key]) => !target.has(key));
+  console.log(JSON.stringify(Object.fromEntries(missing), null, 2));
+  process.exit(0);
+}
 console.log(JSON.stringify({translated:target.size,total:source.size,missing:source.size-target.size,coverage:Math.round(10000*target.size/source.size)/100,calendar:'pass',placeholders:'pass'},null,2));
