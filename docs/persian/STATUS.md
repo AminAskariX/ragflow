@@ -5,14 +5,14 @@ Base upstream commit: e978d9a75751564a3cf1b88d28413ad94cd5cd72.
 | Scope | Status |
 | --- | --- |
 | Persian i18next locale and language selector | Implemented with fa-IR/fa-AF alias normalization; runtime integration pending full build |
-| 2756 Persian translation entries | Core UI, skills, memories, dataset configuration, chat, sandbox management, data connectors and agent workflow tools; untranslated keys intentionally fall back to English |
+| 3201 Persian translation entries | Core UI, skills, memories, dataset configuration, chat, sandbox management, data connectors and agent workflow tools; untranslated keys intentionally fall back to English |
 | Root direction and machine-text isolation | Root RTL and shared Select/DropdownMenu direction implemented; browser layout review pending |
 | Jalali display in HomeCard and dataset creation/upload timestamps | Implemented, browser verification pending |
 | Jalali calendar selection | Standard non-editable day picker; custom formats/month/year/input modes unchanged |
 | Vazirmatn | Uses locally installed font if available, Tahoma/Segoe UI fallback; bundled licensed font pending |
 | Persian documentation and original vector diagrams | Implemented |
 | Complete translation, RTL screens, date filters, Persian document processing | Pending |
-| End-to-end tests, upstream review | Pending; fork CI locale validation available; locale validation, 16 date tests and production build passed on run 48103745041; 64 strict TypeScript diagnostics exactly match the pinned upstream baseline |
+| End-to-end tests, upstream review | Pending; fork CI locale validation available; locale validation, 16 date tests and production build passed on run 48106286234; 64 strict TypeScript diagnostics exactly match the pinned upstream baseline |
 
 Run `node web/scripts/check-persian.mjs` with Node 24 to obtain exact current coverage and validate placeholders and calendar boundaries. The script does not claim semantic accuracy. Never label this branch a complete Persian release before full coverage and runtime tests.
 
@@ -49,3 +49,10 @@ See [testing guide](TESTING.md) for reproduction and manual acceptance scope.
 - Total authored locale leaf strings: 2,756 of 3,660 (75.30% against the previous CI denominator). Latest full validation pending; 904 keys remain.
 - Run [48103745041](https://github.com/AminAskariX/ragflow/actions/runs/48103745041) confirmed 2,352 entries, 16 passing date tests and a successful production build. Compared all 64 unique TypeScript diagnostics from the fork to the pinned upstream baseline: exact match (file, line, column, diagnostic code and message); no added diagnostics at that revision. Strict type checking remains non-green because of upstream errors.
 - Added an exact missing-key inventory for translation review: `node web/scripts/check-persian.mjs --missing`. The usual validation checks still run before this output. No browser/OCR acceptance or stable release is claimed.
+
+## 2026-12-08 — agent execution and technical help
+
+- Added 445 locale entries: 223 flow controls (webhooks, ingestion, execution, memory, operations), 123 technical help and validation entries (document parsing, retrieval, model controls and administration), and 99 connector guidance and authentication entries.
+- Authored locale leaf strings: 3,201 of 3,660 (87.46% against the previous CI denominator); 459 remaining. New entries were checked for their source keys, interpolation tokens and Persian character rules before committing. Latest CI validation pending. Product identifiers remain literal where necessary.
+- Run [48106286234](https://github.com/AminAskariX/ragflow/actions/runs/48106286234) confirmed all 2,756 earlier locale entries, 16 date tests and a successful production build. All 64 TypeScript diagnostics exactly matched the unmodified upstream base (no added or removed diagnostics).
+- This iteration focused on translation. Calendar/date coverage expansion, bundled font, browser RTL tests and Persian retrieval/OCR evaluation remain outstanding.
