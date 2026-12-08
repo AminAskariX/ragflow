@@ -88,13 +88,16 @@ export const getDataSourceLogsTableColumns = ({
   columns.push(
     {
       accessorKey: 'task_type',
-      header: 'Task Type',
+      header: t('setting.syncLog.taskType', 'Task Type'),
       meta: { headerClassName: 'w-28' },
-      cell: ({ row }) => row.original.task_type || 'sync',
+      cell: ({ row }) => {
+        const task = row.original.task_type || 'sync';
+        return task === 'sync' || task === 'prune' ? t('setting.syncLog.' + task, task) : task;
+      },
     },
     {
       id: 'summary',
-      header: 'Summary',
+      header: t('setting.syncLog.summary', 'Summary'),
       cell: ({ row }) => (
         <div className="max-w-[32rem] whitespace-normal break-words text-text-primary">
           {getSummary(row.original, now)}

@@ -1473,6 +1473,21 @@ This auto-tagging feature enhances retrieval by adding another layer of domain-s
       deleteSelectedConfirm: 'Delete the selected {{count}} session(s)?',
     },
     setting: {
+      syncLog: {
+        taskType: 'Task Type',
+        summary: 'Summary',
+        sync: 'sync',
+        prune: 'prune',
+        startsIn: 'Task starts in {{duration}}',
+        pruneRunning: 'Prune in progress',
+        syncRunning: 'Sync in progress',
+        taskFailed: 'Task failed',
+        pruneSummary: 'deleted={{deleted}}, error={{error}}',
+        syncSummary: 'total={{total}}, added={{added}}, updated={{updated}}, error={{error}}',
+        hours: '{{count}}h',
+        minutes: '{{count}}m',
+        seconds: '{{count}}s',
+      },
       gpustack: {
         serverUrl: 'GPUStack server URL',
         serverUrlTip: 'Must be reachable from the RAGFlow container.',
@@ -4484,6 +4499,8 @@ Important structured information may include: names, dates, locations, events, k
       czech: 'Czech',
     },
     pagination: {
+      navigation: 'pagination',
+      morePages: 'More pages',
       total: 'Total {{total}}',
       page: '{{page}} / Page',
     },

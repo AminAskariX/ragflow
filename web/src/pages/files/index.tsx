@@ -163,7 +163,7 @@ export default function Files() {
         <FilesTable
           files={files}
           total={total}
-          createTime={formatLocalizedDate(currentFolder?.create_time, i18n.language)}
+          createTime={formatLocalizedDate(currentFolder?.create_time, i18n?.language)}
           pagination={pagination}
           setPagination={setPagination}
           loading={loading}

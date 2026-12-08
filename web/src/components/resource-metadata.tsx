@@ -24,12 +24,12 @@ export function ResourceMetadata({
   return (
     <div className="min-w-0 truncate text-xs italic text-text-secondary">
       {createTime && (
-        <span className="mr-3">
+        <span className="me-3">
           {t('common.createdAt')} {createTime}
         </span>
       )}
       {items.map((item) => (
-        <span key={item.key} className="mr-3 last:mr-0">
+        <span key={item.key} className="me-3 last:me-0">
           {item.content}
         </span>
       ))}

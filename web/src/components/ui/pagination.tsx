@@ -5,14 +5,15 @@ import { ButtonProps, buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 
-const Pagination = ({ className, ...props }: React.ComponentProps<'nav'>) => (
-  <nav
+const Pagination = ({ className, ...props }: React.ComponentProps<'nav'>) => {
+  const { t } = useTranslation();
+  return <nav
     role="navigation"
-    aria-label="pagination"
+    aria-label={t('pagination.navigation', 'pagination')}
     className={cn('mx-auto flex w-full justify-center', className)}
     {...props}
-  />
-);
+  />;
+};
 Pagination.displayName = 'Pagination';
 
 const PaginationContent = React.forwardRef<
@@ -101,16 +102,17 @@ PaginationNext.displayName = 'PaginationNext';
 const PaginationEllipsis = ({
   className,
   ...props
-}: React.ComponentProps<'span'>) => (
-  <span
+}: React.ComponentProps<'span'>) => {
+  const { t } = useTranslation();
+  return <span
     aria-hidden
     className={cn('flex items-center justify-center', className)}
     {...props}
   >
     <MoreHorizontal className="h-4 w-4" />
-    <span className="sr-only">More pages</span>
-  </span>
-);
+    <span className="sr-only">{t('pagination.morePages', 'More pages')}</span>
+  </span>;
+};
 PaginationEllipsis.displayName = 'PaginationEllipsis';
 
 export {

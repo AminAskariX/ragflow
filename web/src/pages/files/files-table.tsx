@@ -230,7 +230,7 @@ export function FilesTable({
       },
       cell: ({ row }) => (
         <div className="lowercase">
-          {formatLocalizedDate(row.getValue('create_time'), i18n.language)}
+          {formatLocalizedDate(row.getValue('create_time'), i18n?.language)}
         </div>
       ),
     },

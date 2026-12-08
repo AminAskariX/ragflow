@@ -338,7 +338,7 @@ export default function AgentVersionHistory() {
                     </div>
                     <p className="text-text-secondary text-xs">
                       {t('flow.version.created')}:{' '}
-                      {formatLocalizedDate(agent?.create_date, i18n.language)}
+                      {formatLocalizedDate(agent?.create_date, i18n?.language)}
                     </p>
                   </div>
 
