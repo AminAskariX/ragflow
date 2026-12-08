@@ -43,6 +43,15 @@ jobs:
       - name: Install existing locked web dependencies
         id: install
         run: npm ci --no-audit --no-fund
+      - name: Audit UI strings and date usage
+        run: |
+          node --test scripts/audit-persian-ui.test.mjs
+          node scripts/audit-persian-ui.mjs > persian-ui-audit.json
+      - name: Preserve UI review inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: persian-ui-audit
+          path: web/persian-ui-audit.json
       - name: Run date, Persian presentation, connector, RTL and filter tests
         run: npx --no-install jest --runInBand --no-cache src/utils/__tests__/date.test.ts src/utils/__tests__/persian-locale.test.ts src/pages/user-setting/data-source/log-summary.test.tsx src/components/ui/persian-direction.test.tsx src/components/ui/persian-date-picker.test.tsx src/components/list-filter-bar/__tests__/filter-popover.test.tsx
       - name: Type check
