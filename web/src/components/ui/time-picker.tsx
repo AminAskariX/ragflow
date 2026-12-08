@@ -105,7 +105,7 @@ const ScrollPicker = React.memo<ScrollPickerProps>(
           className="h-full overflow-y-auto scrollbar-none hover:scrollbar-auto"
         >
           {options.map((option, index) => {
-            const isDisabled = disabledOptions.includes(index);
+            const isDisabled = disabledOptions.includes(Number(option));
             const isSelected = option === value;
             return (
               <div
@@ -268,6 +268,8 @@ const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
       const clock = parseClockInput(input, fmt.toLowerCase().includes('ss'), use12H, value?.getHours() ?? 0);
       if (!clock) return undefined;
       const { hour, minute, second } = clock;
+      const limits = disabledTime?.();
+      if (limits?.disabledHours?.().includes(hour) || limits?.disabledMinutes?.(hour).includes(minute) || limits?.disabledSeconds?.(hour, minute).includes(second)) return undefined;
 
       const newDate = value ? new Date(value) : new Date();
       newDate.setHours(hour, minute, second, 0);
@@ -385,9 +387,10 @@ const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
 
     const disabledTimes = getDisabledTimes();
 
+    const disabledHourOptions = use12Hours ? Array.from({ length: 12 }, (_, i) => i + 1).filter(h => disabledTimes.disabledHours.includes(h % 12 + ((value?.getHours() ?? 0) >= 12 ? 12 : 0))) : disabledTimes.disabledHours;
     const hours = use12Hours
-      ? Array.from({ length: 12 }, (_, i) => i + 1).filter((h) => (h - 1) % Math.max(1, hourStep) === 0).map((h) => String(h).padStart(2, '0'))
-      : generateTimeOptions(hourStep, 23, disabledTimes.disabledHours);
+      ? Array.from({ length: 12 }, (_, i) => i + 1).filter(h => (h - 1) % Math.max(1, hourStep) === 0 && (!hideDisabledOptions || !disabledHourOptions.includes(h))).map(h => String(h).padStart(2, '0'))
+      : generateTimeOptions(hourStep, 23, disabledHourOptions);
 
     const minutes = generateTimeOptions(
       minuteStep,
@@ -517,6 +520,7 @@ const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
                 <div className="flex flex-col">
                   <ScrollPicker
                     options={hours}
+                    disabledOptions={disabledHourOptions}
                     value={hourValue}
                     onChange={handleHourChange}
                     className="w-14"
@@ -529,6 +533,7 @@ const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
                     <div className="flex flex-col">
                       <ScrollPicker
                         options={minutes}
+                        disabledOptions={disabledTimes.disabledMinutes(value?.getHours() ?? 0)}
                         value={minuteValue}
                         onChange={handleMinuteChange}
                         className="w-14"
@@ -543,6 +548,7 @@ const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
                     <div className="flex flex-col">
                       <ScrollPicker
                         options={seconds}
+                        disabledOptions={disabledTimes.disabledSeconds(value?.getHours() ?? 0, value?.getMinutes() ?? 0)}
                         value={secondValue}
                         onChange={handleSecondChange}
                         className="w-14"
