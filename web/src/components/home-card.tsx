@@ -17,7 +17,7 @@
 import { RAGFlowAvatar } from '@/components/ragflow-avatar';
 import { TruncatedText } from '@/components/truncated-text';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { formatDate } from '@/utils/date';
+import { formatLocalizedDate } from '@/utils/date';
 import { cn } from '@/lib/utils';
 import { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -43,7 +43,8 @@ interface IProps {
 }
 
 function Time({ time }: { time: string | number | undefined }) {
-  return <p className="text-sm truncate">{formatDate(time)}</p>;
+  const { i18n } = useTranslation();
+  return <p className="text-sm truncate" dir="ltr">{formatLocalizedDate(time, i18n.language)}</p>;
 }
 
 export function HomeCard({

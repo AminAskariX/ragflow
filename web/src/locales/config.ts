@@ -30,6 +30,7 @@ const languageImports: Record<string, () => Promise<{ default: any }>> = {
   [LanguageAbbreviation.It]: () => import('./it'),
   [LanguageAbbreviation.Bg]: () => import('./bg'),
   [LanguageAbbreviation.Ar]: () => import('./ar'),
+  [LanguageAbbreviation.Fa]: () => import('./fa'),
   [LanguageAbbreviation.Tr]: () => import('./tr'),
   [LanguageAbbreviation.Ko]: () => import('./ko'),
   [LanguageAbbreviation.Az]: () => import('./az'),
@@ -90,7 +91,7 @@ const resources = {
 
 const updateDocumentLocale = (lng: string) => {
   document.documentElement.lang = lng;
-  document.documentElement.dir = 'ltr';
+  document.documentElement.dir = lng === LanguageAbbreviation.Fa ? 'rtl' : 'ltr';
   dayjs.locale(lng === 'zh' ? 'zh-cn' : lng);
 };
 
@@ -105,7 +106,7 @@ i18n
     },
     supportedLngs: supportedLanguageCodes,
     resources,
-    fallbackLng: DEFAULT_LANGUAGE_CODE,
+    fallbackLng: DEFAULT_LANGUAGE_CODE === LanguageAbbreviation.Fa ? LanguageAbbreviation.En : [DEFAULT_LANGUAGE_CODE, LanguageAbbreviation.En],
     interpolation: {
       escapeValue: false,
     },

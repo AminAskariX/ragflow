@@ -97,3 +97,14 @@ body,
   scrollbar-width: thin;
   scrollbar-color: initial;
 }
+
+/* Persian-only direction rules. Preserve machine-readable text and code. */
+html[lang='fa'] {
+  --font-sans: 'Vazirmatn', Tahoma, 'Segoe UI', sans-serif;
+  input[type='email'], input[type='url'], input[type='password'],
+  pre, code, .monaco-editor {
+    direction: ltr;
+    unicode-bidi: isolate;
+    text-align: left;
+  }
+}

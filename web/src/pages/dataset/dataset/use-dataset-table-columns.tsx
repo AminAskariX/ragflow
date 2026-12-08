@@ -16,7 +16,7 @@ import {
 import { UseRowSelectionType } from '@/hooks/logic-hooks/use-row-selection';
 import { IDocumentInfo } from '@/interfaces/database/document';
 import { cn } from '@/lib/utils';
-import { formatDate } from '@/utils/date';
+import { formatLocalizedDate } from '@/utils/date';
 import { ColumnDef } from '@tanstack/table-core';
 import { ArrowUpDown } from 'lucide-react';
 import { useMemo } from 'react';
@@ -45,7 +45,7 @@ export function useDatasetTableColumns({
   setRowSelection,
 }: UseDatasetTableColumnsType) {
   const datasetEditButtonDisabled = useDatasetEditButtonDisabled();
-  const { t } = useTranslation('translation', {
+  const { t, i18n } = useTranslation('translation', {
     keyPrefix: 'knowledgeDetails',
   });
   // const { dataSourceInfo } = useDataSourceInfo();
@@ -161,9 +161,10 @@ export function useDatasetTableColumns({
         cell: ({ row }) => (
           <time
             className="lowercase"
+            dir="ltr"
             dateTime={new Date(row.getValue('create_time')).toISOString()}
           >
-            {formatDate(row.getValue('create_time'))}
+            {formatLocalizedDate(row.getValue('create_time'), i18n.language)}
           </time>
         ),
       },
@@ -286,6 +287,7 @@ export function useDatasetTableColumns({
     ],
     [
       t,
+      i18n.language,
       navigateToChunkParsedResult,
       showChangeParserModal,
       showRenameModal,

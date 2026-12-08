@@ -1,0 +1,18 @@
+name: Persian localization checks
+on:
+  push:
+    branches: ['feat/persian-localization']
+    paths: ['web/**', '.github/workflows/persian-localization.yml']
+  pull_request:
+    paths: ['web/src/locales/fa.ts', 'web/src/utils/persian-locale.ts', 'web/scripts/check-persian.mjs']
+permissions:
+  contents: read
+jobs:
+  locale:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node web/scripts/check-persian.mjs

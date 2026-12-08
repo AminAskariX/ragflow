@@ -20,6 +20,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { configResponsive } from 'ahooks';
 import dayjs from 'dayjs';
 import 'dayjs/locale/ar';
+import 'dayjs/locale/fa';
 import 'dayjs/locale/tr';
 import 'dayjs/locale/uz';
 import 'dayjs/locale/zh-cn';
