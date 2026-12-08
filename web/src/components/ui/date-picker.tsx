@@ -6,7 +6,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
-import { formatPersianDate, isPersianLocale, parsePersianDateInput, parsePersianDateTimeInput } from '@/utils/persian-locale';
+import { formatPersianDate, isPersianLocale, parsePersianDateInput, parsePersianDateTimeInput, parsePersianPeriodInput, formatPersianPeriod, normalizePersianDigits, persianMonthNames } from '@/utils/persian-locale';
 import { Locale } from 'date-fns';
 import dayjs from 'dayjs';
 import {
@@ -46,6 +46,8 @@ interface DatePickerProps extends Omit<
   allowInput?: boolean;
   minYear?: number;
   maxYear?: number;
+  /** Explicit opt-in for Jalali month/year periods; numeric legacy values remain Gregorian. */
+  calendarSystem?: 'auto' | 'gregorian' | 'persian';
 }
 
 const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
@@ -63,6 +65,7 @@ const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
       allowInput = false,
       minYear = 1900,
       maxYear = 2100,
+      calendarSystem = 'auto',
       placeholder,
       onBlur,
       onKeyDown,
@@ -71,11 +74,13 @@ const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
     ref,
   ) => {
     const { t, i18n } = useTranslation();
-    // Custom formats and month/year-only modes keep their existing contract.
-    const persian = isPersianLocale(i18n?.language) && picker === 'date' && !showTimeSelectOnly && dateFormat === 'YYYY-MM-DD' && timeFormat === 'HH:mm:ss' && !props.locale;
+    // Month/year filters may encode Gregorian periods; opt in explicitly.
+    const persianPeriod = picker !== 'date' && calendarSystem === 'persian' && isPersianLocale(i18n?.language) && !props.locale;
+    const persian = persianPeriod || (calendarSystem !== 'gregorian' && isPersianLocale(i18n?.language) && picker === 'date' && !showTimeSelectOnly && dateFormat === 'YYYY-MM-DD' && timeFormat === 'HH:mm:ss' && !props.locale);
     const persianEditable = persian && allowInput;
     const [open, setOpen] = useState(false);
     const [inputValue, setInputValue] = useState('');
+    const [periodYear, setPeriodYear] = useState(() => Number(normalizePersianDigits(formatPersianPeriod(value instanceof Date ? value : typeof value === 'number' ? new Date(value, 0, 1) : new Date(), 'year'))));
     const [currentYear, setCurrentYear] = useState(() => {
       const year = value
         ? value instanceof Date
@@ -105,21 +110,23 @@ const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
       return dateFormat;
     }, [picker, dateFormat, timeFormat, showTimeSelect, showTimeSelectOnly]);
 
+    const formatSelected = (date: Date) => persianPeriod && picker !== 'date' ? formatPersianPeriod(date, picker) : persian ? formatPersianDate(date).slice(0, showTimeSelect ? undefined : 10) : dayjs(date).format(displayFormat);
+
     const formattedValue = useMemo(() => {
       if (persianEditable) return inputValue;
       if (selectedDate && !isNaN(selectedDate.getTime())) {
-        return persian ? formatPersianDate(selectedDate).slice(0, showTimeSelect ? undefined : 10) : dayjs(selectedDate).format(displayFormat);
+        return formatSelected(selectedDate);
       }
       return persian ? '' : inputValue || '';
-    }, [selectedDate, displayFormat, inputValue, persian, persianEditable, showTimeSelect]);
+    }, [selectedDate, displayFormat, inputValue, persian, persianEditable, showTimeSelect, persianPeriod, picker]);
 
     useEffect(() => {
       if (selectedDate && !isNaN(selectedDate.getTime())) {
-        setInputValue(persian ? formatPersianDate(selectedDate).slice(0, showTimeSelect ? undefined : 10) : dayjs(selectedDate).format(displayFormat));
+        setInputValue(formatSelected(selectedDate));
       } else if (persian) {
         setInputValue('');
       }
-    }, [selectedDate, displayFormat, persian, showTimeSelect]);
+    }, [selectedDate, displayFormat, persian, showTimeSelect, persianPeriod, picker]);
 
     const handleDateSelect = (date: Date | undefined) => {
       if (!date) { onChange?.(undefined); return; }
@@ -152,10 +159,10 @@ const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
 
     const parsedPersianInput = useMemo(() => {
       if (!persianEditable || !inputValue.trim()) return undefined;
-      const date = showTimeSelect ? parsePersianDateTimeInput(inputValue) : parsePersianDateInput(inputValue);
+      const date = persianPeriod && picker !== 'date' ? parsePersianPeriodInput(inputValue, picker) : showTimeSelect ? parsePersianDateTimeInput(inputValue) : parsePersianDateInput(inputValue);
       if (!date || date.getFullYear() < minYear || date.getFullYear() > maxYear) return undefined;
       return date;
-    }, [persianEditable, inputValue, minYear, maxYear, showTimeSelect]);
+    }, [persianEditable, inputValue, minYear, maxYear, showTimeSelect, persianPeriod, picker]);
 
     const handleInputBlur = (event: FocusEvent<HTMLInputElement>) => {
       if (persianEditable) {
@@ -163,10 +170,10 @@ const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
           onChange?.(undefined);
         } else if (parsedPersianInput) {
           const next = new Date(parsedPersianInput);
-          if (!showTimeSelect && selectedDate) {
+          if (!persianPeriod && !showTimeSelect && selectedDate) {
             next.setHours(selectedDate.getHours(), selectedDate.getMinutes(), selectedDate.getSeconds(), selectedDate.getMilliseconds());
           }
-          setInputValue(formatPersianDate(next).slice(0, showTimeSelect ? undefined : 10));
+          setInputValue(formatSelected(next));
           if (!selectedDate || next.getTime() !== selectedDate.getTime()) {
             onChange?.(next);
           }
@@ -184,6 +191,10 @@ const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
     };
 
     const handleOpenChange = (open: boolean) => {
+      if (open && persianPeriod) {
+        const year = Number(normalizePersianDigits(formatPersianPeriod(selectedDate ?? new Date(), 'year')));
+        if (year > 0) setPeriodYear(Math.max(minYear - 622, Math.min(maxYear - 621, year)));
+      }
       setOpen(open);
       openChange?.(open);
     };
@@ -430,7 +441,43 @@ const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
       </>
     );
 
+    const renderPersianPeriod = () => {
+      const min = minYear - 622, max = maxYear - 621;
+      const step = picker === 'year' ? 10 : 1;
+      const start = Math.floor(periodYear / 10) * 10;
+      const years = Array.from({ length: 12 }, (_, i) => start - 1 + i);
+      const digits = (number: number) => new Intl.NumberFormat('fa-IR', { useGrouping: false }).format(number);
+      const select = (year: number, month?: number) => {
+        const date = parsePersianPeriodInput(month === undefined ? String(year) : year + '/' + month, month === undefined ? 'year' : 'month');
+        if (!date || date.getFullYear() < minYear || date.getFullYear() > maxYear) return;
+        onChange?.(date);
+        setInputValue(formatSelected(date));
+        handleOpenChange(false);
+      };
+      const valid = (year: number, month?: number) => {
+        const date = parsePersianPeriodInput(month === undefined ? String(year) : year + '/' + month, month === undefined ? 'year' : 'month');
+        return !!date && date.getFullYear() >= minYear && date.getFullYear() <= maxYear;
+      };
+      const selected = selectedDate ? normalizePersianDigits(formatPersianPeriod(selectedDate, picker === 'year' ? 'year' : 'month')) : '';
+      return (
+        <div dir="rtl" className="p-2 min-w-56">
+          <div className="flex items-center justify-between mb-3">
+            <Button type="button" variant="ghost" size="icon" aria-label={t('common.previous', 'Previous')} disabled={periodYear <= min} onClick={() => setPeriodYear(y => Math.max(min, y - step))}><ChevronRightIcon className="size-4" /></Button>
+            <span className="text-sm font-medium">{picker === 'year' ? digits(start) + ' – ' + digits(start + 9) : digits(periodYear)}</span>
+            <Button type="button" variant="ghost" size="icon" aria-label={t('common.next', 'Next')} disabled={periodYear >= max} onClick={() => setPeriodYear(y => Math.min(max, y + step))}><ChevronLeftIcon className="size-4" /></Button>
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            {picker === 'year' ? years.map(year => <Button type="button" key={year} variant={selected === String(year) ? 'default' : 'ghost'} disabled={!valid(year)} aria-pressed={selected === String(year)} onClick={() => select(year)}>{digits(year)}</Button>) : persianMonthNames.map((name, i) => {
+              const active = selected === periodYear + '/' + String(i + 1).padStart(2, '0');
+              return <Button type="button" key={name} variant={active ? 'default' : 'ghost'} disabled={!valid(periodYear, i + 1)} aria-pressed={active} onClick={() => select(periodYear, i + 1)}>{name}</Button>;
+            })}
+          </div>
+        </div>
+      );
+    };
+
     const renderPicker = () => {
+      if (persianPeriod) return renderPersianPeriod();
       if (view === 'year') return renderYearPicker();
       if (view === 'month') return renderMonthPicker();
       return renderDatePicker();
@@ -450,7 +497,7 @@ const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
                 onKeyDown={handleInputKeyDown}
                 aria-invalid={persianEditable && !!inputValue.trim() && !parsedPersianInput ? true : undefined}
                 readOnly={!allowInput}
-                placeholder={placeholder ?? (persianEditable ? (showTimeSelect ? '۱۴۰۴/۰۱/۰۱ ۱۲:۰۰:۰۰' : '۱۴۰۴/۰۱/۰۱') : undefined)}
+                placeholder={placeholder ?? (persianEditable ? (persianPeriod ? (picker === 'year' ? '۱۴۰۴' : '۱۴۰۴/۰۱') : showTimeSelect ? '۱۴۰۴/۰۱/۰۱ ۱۲:۰۰:۰۰' : '۱۴۰۴/۰۱/۰۱') : undefined)}
                 className={cn(
                   'bg-bg-card hover:text-text-primary border-border-button w-full justify-between px-3 font-normal outline-offset-0 outline-none focus-visible:outline-[3px]',
                   allowInput ? 'cursor-text' : 'cursor-pointer',

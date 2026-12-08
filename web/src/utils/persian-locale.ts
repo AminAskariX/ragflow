@@ -86,3 +86,23 @@ export function normalizePersianSearch(value: string): string {
     .replace(/[\s\u200C\u200D]+/g, '')
     .toLowerCase();
 }
+
+/** Start of a Jalali month/year in local civil time, represented as a Date. */
+export function parsePersianPeriodInput(value: string, period: 'month' | 'year'): Date | undefined {
+  const normalized = normalizePersianDigits(value.trim());
+  const match = (period === 'year' ? /^(\d{4})$/ : /^(\d{4})[/-](\d{1,2})$/).exec(normalized);
+  if (!match) return undefined;
+  return parsePersianDateInput(match[1] + '/' + (match[2] ?? '1') + '/1');
+}
+
+export function formatPersianPeriod(date: Date, period: 'month' | 'year'): string {
+  const text = formatPersianDate(date);
+  if (!text) return '';
+  const [year, month] = text.split('/');
+  return period === 'year' ? year : year + '/' + month;
+}
+
+export const persianMonthNames = [
+  'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
+  'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند',
+] as const;

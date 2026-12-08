@@ -56,3 +56,30 @@ describe('Persian editable date picker', () => {
     expect(screen.getByRole('textbox')).toHaveValue('2025-03-20 13:30:45');
   });
 });
+
+describe('Opt-in Jalali month and year fields', () => {
+  test('accepts a Persian year and returns the first day of that year', () => {
+    const onChange = jest.fn();
+    render(<DatePicker picker="year" calendarSystem="persian" allowInput onChange={onChange} />);
+    const input = screen.getByRole('textbox');
+    fireEvent.change(input, { target: { value: '۱۴۰۴' } });
+    fireEvent.blur(input);
+    expect(onChange).toHaveBeenCalledWith(new Date(2025, 2, 21));
+  });
+  test('accepts a month and returns the first day of that month', () => {
+    const onChange = jest.fn();
+    render(<DatePicker picker="month" calendarSystem="persian" allowInput onChange={onChange} />);
+    const input = screen.getByRole('textbox');
+    fireEvent.change(input, { target: { value: '۱۴۰۳/۱۲' } });
+    fireEvent.blur(input);
+    expect(onChange).toHaveBeenCalledWith(new Date(2025, 1, 19));
+  });
+  test('keeps existing Gregorian year-only inputs unchanged by default', () => {
+    render(<DatePicker picker="year" value={2025} />);
+    expect(screen.getByRole('textbox')).toHaveValue('2025');
+  });
+  test('displays the selected month using Jalali values', () => {
+    render(<DatePicker picker="month" calendarSystem="persian" value={new Date(2025, 2, 20)} />);
+    expect(screen.getByRole('textbox')).toHaveValue('۱۴۰۳/۱۲');
+  });
+});

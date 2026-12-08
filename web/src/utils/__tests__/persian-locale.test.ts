@@ -1,5 +1,5 @@
 import { formatLocalizedDate, formatDate, formatStandardDate, formatIsoDateTime } from '../date';
-import { formatPersianDate, isPersianLocale, normalizePersianDigits, parsePersianDateInput, parsePersianDateTimeInput, normalizePersianSearch } from '../persian-locale';
+import { formatPersianDate, isPersianLocale, normalizePersianDigits, parsePersianDateInput, parsePersianDateTimeInput, normalizePersianSearch, parsePersianPeriodInput, formatPersianPeriod } from '../persian-locale';
 
 describe('Persian localization presentation', () => {
   const instant = new Date('2024-03-19T20:30:00Z');
@@ -87,5 +87,21 @@ describe('Persian search comparisons', () => {
     const id = 'كتاب-۱۲';
     expect(normalizePersianSearch(id)).toBe('کتاب-12');
     expect(id).toBe('كتاب-۱۲');
+  });
+});
+
+describe('Explicit Jalali periods', () => {
+  test('year starts at Nowruz, not January', () => {
+    expect(parsePersianPeriodInput('۱۴۰۴', 'year')).toEqual(new Date(2025, 2, 21));
+  });
+  test('month starts at the first day of the selected Jalali month', () => {
+    expect(parsePersianPeriodInput('۱۴۰۳/۱۲', 'month')).toEqual(new Date(2025, 1, 19));
+    expect(formatPersianPeriod(new Date(2025, 2, 20), 'month')).toBe('۱۴۰۳/۱۲');
+  });
+  test.each(['1404/13', '1404/00', '1404/1/1', '1404'])('rejects invalid month %s', (value) => {
+    expect(parsePersianPeriodInput(value, 'month')).toBeUndefined();
+  });
+  test('formats year independently from Gregorian date', () => {
+    expect(formatPersianPeriod(new Date(2025, 2, 20), 'year')).toBe('۱۴۰۳');
   });
 });
