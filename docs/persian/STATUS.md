@@ -5,18 +5,18 @@ Base upstream commit: e978d9a75751564a3cf1b88d28413ad94cd5cd72.
 | Scope | Status |
 | --- | --- |
 | Persian i18next locale and language selector | Implemented with fa-IR/fa-AF alias normalization; runtime integration pending full build |
-| 3201 Persian translation entries | Core UI, skills, memories, dataset configuration, chat, sandbox management, data connectors and agent workflow tools; untranslated keys intentionally fall back to English |
+| 3660/3660 locale keys | All keys in the pinned English locale represented; literal identifiers, two intentional empty source strings and technical contracts retained; semantic review and runtime CI pending |
 | Root direction and machine-text isolation | Root RTL and shared Select/DropdownMenu direction implemented; browser layout review pending |
 | Jalali display in HomeCard and dataset creation/upload timestamps | Implemented, browser verification pending |
 | Jalali calendar selection | Standard non-editable day picker; custom formats/month/year/input modes unchanged |
 | Vazirmatn | Uses locally installed font if available, Tahoma/Segoe UI fallback; bundled licensed font pending |
 | Persian documentation and original vector diagrams | Implemented |
-| Complete translation, RTL screens, date filters, Persian document processing | Pending |
-| End-to-end tests, upstream review | Pending; fork CI locale validation available; locale validation, 16 date tests and production build passed on run 48106286234; 64 strict TypeScript diagnostics exactly match the pinned upstream baseline |
+| Hardcoded UI strings, RTL screens, date filters, Persian document processing | Pending; synthetic retrieval benchmark and offline evaluator added |
+| End-to-end tests, upstream review | Pending; fork CI locale validation available; locale validation, 16 date tests and production build passed on run 48108925866; 64 strict TypeScript diagnostics exactly match the pinned upstream baseline; current CI pending |
 
 Run `node web/scripts/check-persian.mjs` with Node 24 to obtain exact current coverage and validate placeholders and calendar boundaries. The script does not claim semantic accuracy. Never label this branch a complete Persian release before full coverage and runtime tests.
 
-مبنای توسعه همان کامیت بالادست است؛ رشته‌های ناقص عمداً در فایل فارسی تعریف نمی‌شوند تا زبان انگلیسی جایگزین شود. هدف تکمیل و بازبینی مستقل همه صفحات است، نه صرفاً نمایش RTL.
+مبنای توسعه همان کامیت بالادست است؛ همه کلیدهای فرهنگ لغات نسخه مرجع پوشش داده شده‌اند. برای کلیدهای جدید در نسخه‌های آینده، جایگزین انگلیسی حفظ می‌شود. هدف تکمیل و بازبینی مستقل همه صفحات است، نه صرفاً نمایش RTL.
 
 See [testing guide](TESTING.md) for reproduction and manual acceptance scope.
 
@@ -56,3 +56,11 @@ See [testing guide](TESTING.md) for reproduction and manual acceptance scope.
 - Authored locale leaf strings: 3,201 of 3,660 (87.46% against the previous CI denominator); 459 remaining. New entries were checked for their source keys, interpolation tokens and Persian character rules before committing. Latest CI validation pending. Product identifiers remain literal where necessary.
 - Run [48106286234](https://github.com/AminAskariX/ragflow/actions/runs/48106286234) confirmed all 2,756 earlier locale entries, 16 date tests and a successful production build. All 64 TypeScript diagnostics exactly matched the unmodified upstream base (no added or removed diagnostics).
 - This iteration focused on translation. Calendar/date coverage expansion, bundled font, browser RTL tests and Persian retrieval/OCR evaluation remain outstanding.
+
+## 2026-12-09 — complete locale inventory and retrieval benchmark
+
+- Re-established GitHub connectivity and integrated the previously prepared supplemental work, including safe translation batch tooling, unit tests, four synthetic Persian documents, thirteen retrieval questions, offline evaluator and bilingual benchmark instructions. Delimiter translations were applied directly; the obsolete standalone batch file is not needed.
+- Net locale coverage increased from 3,201 to 3,660 of 3,660 keys (+459). An exact literal-object parser (not code execution) confirmed source/target key parity, matching interpolation placeholders and Persian yeh/kaf rules. Removed one mistakenly extracted sample JSON key. Two intentional empty source help strings were preserved. Product names, identifiers and exact technical contracts are retained; the English no-answer sentence in default chat prompts is preserved to avoid changing that contract without runtime verification.
+- Run [48108925866](https://github.com/AminAskariX/ragflow/actions/runs/48108925866) confirmed the prior 3,201-key revision, 16 date tests, production build and exact parity of 64 TypeScript diagnostics with the pinned upstream base.
+- CI now enforces complete locale coverage and runs the translation batch tests and offline evaluator tests. The latest run has not yet been confirmed. See [benchmark guide](benchmark/README.md).
+- Remaining: full semantic review, hardcoded UI, browser RTL and accessibility testing, bundled licensed font, expanded Jalali date/filter support, actual Persian retrieval/OCR evaluation and upstream contribution. No stable release or upstream merge claimed.
