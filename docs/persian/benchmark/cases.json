@@ -1,0 +1,173 @@
+[
+  {
+    "id": "q01",
+    "question": "هزینه ارسال عادی چند تومان است؟",
+    "expected_sources": [
+      "01-delivery"
+    ],
+    "answer_groups": [
+      [
+        "85000",
+        "۸۵٬۰۰۰"
+      ]
+    ],
+    "expect_abstention": false
+  },
+  {
+    "id": "q02",
+    "question": "ارسال فوری در کدام شهر انجام مي‌شود؟",
+    "expected_sources": [
+      "01-delivery"
+    ],
+    "answer_groups": [
+      [
+        "شیراز"
+      ]
+    ],
+    "expect_abstention": false
+  },
+  {
+    "id": "q03",
+    "question": "کالای بازنشده تا چند روز قابل برگشت است؟",
+    "expected_sources": [
+      "02-returns"
+    ],
+    "answer_groups": [
+      [
+        "7 روز",
+        "هفت روز"
+      ]
+    ],
+    "expect_abstention": false
+  },
+  {
+    "id": "q04",
+    "question": "بازپرداخت حداكثر چند روز كاري طول می‌کشد؟",
+    "expected_sources": [
+      "02-returns"
+    ],
+    "answer_groups": [
+      [
+        "3 روز",
+        "سه روز"
+      ]
+    ],
+    "expect_abstention": false
+  },
+  {
+    "id": "q05",
+    "question": "برای ثبت درخواست بازگشت چه چیزی لازم است؟",
+    "expected_sources": [
+      "02-returns"
+    ],
+    "answer_groups": [
+      [
+        "شماره سفارش"
+      ]
+    ],
+    "expect_abstention": false
+  },
+  {
+    "id": "q06",
+    "question": "تاریخ کارگاه بازیابی دانش چیست؟",
+    "expected_sources": [
+      "03-events"
+    ],
+    "answer_groups": [
+      [
+        "1404/01/15",
+        "۱۴۰۴/۰۱/۱۵"
+      ]
+    ],
+    "expect_abstention": false
+  },
+  {
+    "id": "q07",
+    "question": "ظرفیت کارگاه بازیابی دانش چند نفر است؟",
+    "expected_sources": [
+      "03-events"
+    ],
+    "answer_groups": [
+      [
+        "24 نفر",
+        "بیست و چهار نفر"
+      ]
+    ],
+    "expect_abstention": false
+  },
+  {
+    "id": "q08",
+    "question": "شناسه سند راهنمای API چیست؟",
+    "expected_sources": [
+      "04-tech"
+    ],
+    "answer_groups": [
+      [
+        "DOC-FA-017"
+      ]
+    ],
+    "expect_abstention": false
+  },
+  {
+    "id": "q09",
+    "question": "مقدار فارسی پارامتر language_code چیست؟",
+    "expected_sources": [
+      "04-tech"
+    ],
+    "answer_groups": [
+      [
+        "fa-IR"
+      ]
+    ],
+    "expect_abstention": false
+  },
+  {
+    "id": "q10",
+    "question": "آدرس خروجی گزارش و سقف فایل ورودی چیست؟",
+    "expected_sources": [
+      "04-tech"
+    ],
+    "answer_groups": [
+      [
+        "/reports/export"
+      ],
+      [
+        "12 مگابایت",
+        "دوازده مگابایت"
+      ]
+    ],
+    "expect_abstention": false
+  },
+  {
+    "id": "q11",
+    "question": "هزینه ارسال عادی و مهلت بازگشت کالای بازنشده چیست؟",
+    "expected_sources": [
+      "01-delivery",
+      "02-returns"
+    ],
+    "answer_groups": [
+      [
+        "85000"
+      ],
+      [
+        "7 روز",
+        "هفت روز"
+      ]
+    ],
+    "expect_abstention": false
+  },
+  {
+    "id": "q12",
+    "question": "شماره تلفن فروشگاه آبان چیست؟",
+    "expected_sources": [],
+    "answer_groups": [],
+    "expect_abstention": true
+  },
+  {
+    "id": "q13",
+    "question": "نام مدرس کارگاه تحلیل متن چیست؟",
+    "expected_sources": [],
+    "answer_groups": [],
+    "expect_abstention": true
+  }
+]
