@@ -5,14 +5,14 @@ Base upstream commit: e978d9a75751564a3cf1b88d28413ad94cd5cd72.
 | Scope | Status |
 | --- | --- |
 | Persian i18next locale and language selector | Implemented with fa-IR/fa-AF alias normalization; runtime integration pending full build |
-| 2352 Persian translation entries | Core UI, skills, memories, dataset configuration, chat, sandbox management, data connectors and agent workflow tools; untranslated keys intentionally fall back to English |
+| 2756 Persian translation entries | Core UI, skills, memories, dataset configuration, chat, sandbox management, data connectors and agent workflow tools; untranslated keys intentionally fall back to English |
 | Root direction and machine-text isolation | Root RTL and shared Select/DropdownMenu direction implemented; browser layout review pending |
 | Jalali display in HomeCard and dataset creation/upload timestamps | Implemented, browser verification pending |
 | Jalali calendar selection | Standard non-editable day picker; custom formats/month/year/input modes unchanged |
 | Vazirmatn | Uses locally installed font if available, Tahoma/Segoe UI fallback; bundled licensed font pending |
 | Persian documentation and original vector diagrams | Implemented |
 | Complete translation, RTL screens, date filters, Persian document processing | Pending |
-| End-to-end tests, upstream review | Pending; fork CI locale validation available; locale validation, 16 date tests and production build passed on revision 6254e4e; 64 strict TypeScript diagnostics remain; pinned upstream baseline job added |
+| End-to-end tests, upstream review | Pending; fork CI locale validation available; locale validation, 16 date tests and production build passed on run 48103745041; 64 strict TypeScript diagnostics exactly match the pinned upstream baseline |
 
 Run `node web/scripts/check-persian.mjs` with Node 24 to obtain exact current coverage and validate placeholders and calendar boundaries. The script does not claim semantic accuracy. Never label this branch a complete Persian release before full coverage and runtime tests.
 
@@ -42,3 +42,10 @@ See [testing guide](TESTING.md) for reproduction and manual acceptance scope.
 - Run [48099085874](https://github.com/AminAskariX/ragflow/actions/runs/48099085874) verified 2,079 translations (56.80%), all 16 date tests and a successful production build. Strict type checking still returned 64 diagnostics; none in the tracked localization source paths at that revision. The earlier Persian calendar diagnostic is absent.
 - Shared Radix Select and DropdownMenu now derive direction from active Persian language while preserving explicit direction overrides; submenu chevron and indentation use RTL-aware presentation. Browser interaction and accessibility checks are still required.
 - Added a separate strict type-check job on the exact unmodified upstream base commit, with diagnostic artifact retention, to distinguish pre-existing errors from localization regressions. Its result has not yet been verified.
+
+## 2026-12-08 — model providers, agent tools and upstream baseline
+
+- Added 404 Persian entries: 202 in settings and 202 in flow, including inference instances, OCR backends, team settings, model capability fields, SQL and HTTP, conditions, financial tools, SMTP, iteration and version history. Product names and literal URL placeholders are intentionally preserved.
+- Total authored locale leaf strings: 2,756 of 3,660 (75.30% against the previous CI denominator). Latest full validation pending; 904 keys remain.
+- Run [48103745041](https://github.com/AminAskariX/ragflow/actions/runs/48103745041) confirmed 2,352 entries, 16 passing date tests and a successful production build. Compared all 64 unique TypeScript diagnostics from the fork to the pinned upstream baseline: exact match (file, line, column, diagnostic code and message); no added diagnostics at that revision. Strict type checking remains non-green because of upstream errors.
+- Added an exact missing-key inventory for translation review: `node web/scripts/check-persian.mjs --missing`. The usual validation checks still run before this output. No browser/OCR acceptance or stable release is claimed.
