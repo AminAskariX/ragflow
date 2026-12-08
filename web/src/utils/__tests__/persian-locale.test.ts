@@ -1,5 +1,5 @@
 import { formatLocalizedDate, formatDate, formatStandardDate, formatIsoDateTime } from '../date';
-import { formatPersianDate, isPersianLocale, normalizePersianDigits, parsePersianDateInput, parsePersianDateTimeInput } from '../persian-locale';
+import { formatPersianDate, isPersianLocale, normalizePersianDigits, parsePersianDateInput, parsePersianDateTimeInput, normalizePersianSearch } from '../persian-locale';
 
 describe('Persian localization presentation', () => {
   const instant = new Date('2024-03-19T20:30:00Z');
@@ -71,5 +71,21 @@ describe('Editable Persian date-time', () => {
   });
   test.each(['1404/12/30 12:00', '1404/01/01 24:00', '1404/01/01 12:60', '1404/01/01 12:00:60', '1404/01/01', '1404/01/01 12:00Z'])('rejects invalid or ambiguous %s', (input) => {
     expect(parsePersianDateTimeInput(input)).toBeUndefined();
+  });
+});
+
+describe('Persian search comparisons', () => {
+  test.each([
+    ['كتاب ۱۲۳', 'کتاب123'],
+    ['می‌روم', 'ميروم'],
+    ['عَلِی', 'علي'],
+    ['A-١٢٣', 'a-123'],
+  ])('matches spelling variants: %s / %s', (left, right) => {
+    expect(normalizePersianSearch(left)).toBe(normalizePersianSearch(right));
+  });
+  test('does not change the original identifier', () => {
+    const id = 'كتاب-۱۲';
+    expect(normalizePersianSearch(id)).toBe('کتاب-12');
+    expect(id).toBe('كتاب-۱۲');
   });
 });

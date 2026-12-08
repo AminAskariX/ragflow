@@ -76,3 +76,13 @@ export function parsePersianDateTimeInput(value: string): Date | undefined {
     date.getDate() === day && date.getHours() === hour &&
     date.getMinutes() === minute && date.getSeconds() === second ? date : undefined;
 }
+
+/** Normalize only a search comparison; never persist or submit this string. */
+export function normalizePersianSearch(value: string): string {
+  return normalizePersianDigits(value.normalize('NFC'))
+    .replace(/[\u064A\u0649]/g, '\u06CC')
+    .replace(/\u0643/g, '\u06A9')
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[\s\u200C\u200D]+/g, '')
+    .toLowerCase();
+}

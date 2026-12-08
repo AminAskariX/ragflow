@@ -97,11 +97,11 @@ const FilterItem = memo(
   }) => {
     return (
       <div
-        className={`flex items-center justify-between text-text-primary text-xs ${level > 0 ? 'ml-1' : ''}`}
+        className={`flex items-center justify-between text-text-primary text-xs ${level > 0 ? 'ms-1' : ''}`}
       >
-        <FormItem className="flex flex-row space-x-3 space-y-0 items-center min-w-0 flex-1">
+        <FormItem className="flex flex-row gap-x-3 space-y-0 items-center min-w-0 flex-1">
           <FormControl>
-            <div className="flex items-center space-x-2 min-w-0">
+            <div className="flex items-center gap-x-2 min-w-0">
               <Checkbox
                 checked={Boolean(field.value?.includes?.(item.id.toString()))}
                 onCheckedChange={(checked: boolean) =>
@@ -125,7 +125,7 @@ const FilterItem = memo(
           </FormControl>
         </FormItem>
         {item.count !== undefined && (
-          <span className="text-sm shrink-0 ml-2 text-right">{item.count}</span>
+          <span className="text-sm shrink-0 ms-2 text-end">{item.count}</span>
         )}
       </div>
     );
@@ -174,7 +174,7 @@ export const FilterField = memo(
         render={({ field }) => {
           if (hasNestedList) {
             return (
-              <div className={`flex flex-col gap-2 ${level > 0 ? 'ml-1' : ''}`}>
+              <div className={`flex flex-col gap-2 ${level > 0 ? 'ms-1' : ''}`}>
                 <div
                   className="flex items-center justify-between cursor-pointer"
                   onClick={() => {
