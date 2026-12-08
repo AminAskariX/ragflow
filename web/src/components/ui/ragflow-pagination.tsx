@@ -12,6 +12,7 @@ import {
   SelectWithSearchOptionType,
 } from '../originui/select-with-search';
 import { cn } from '@/lib/utils';
+import { isPersianLocale } from '@/utils/persian-locale';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -31,16 +32,18 @@ export function RAGFlowPagination({
   onChange,
   showSizeChanger = true,
 }: RAGFlowPaginationType) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const persian = isPersianLocale(i18n?.language);
+  const displayNumber = useCallback((n: number) => persian ? new Intl.NumberFormat('fa-IR', { useGrouping: false }).format(n) : n, [persian]);
   const [currentPage, setCurrentPage] = useState(1);
   const [currentPageSize, setCurrentPageSize] = useState('10');
 
   const sizeChangerOptions: SelectWithSearchOptionType[] = useMemo(() => {
     return [10, 20, 50, 100].map((x) => ({
-      label: <span>{t('pagination.page', { page: x })}</span>,
+      label: <span>{t('pagination.page', { page: displayNumber(x) })}</span>,
       value: x.toString(),
     }));
-  }, [t]);
+  }, [t, displayNumber]);
 
   const pages = useMemo(() => {
     const num = Math.ceil(total / pageSize);
@@ -139,10 +142,10 @@ export function RAGFlowPagination({
 
   return (
     <div className="flex items-center justify-end text-text-sub-title-invert">
-      <span className="mr-4 text-text-primary">
-        {t('pagination.total', { total: total })}
+      <span className="me-4 text-text-primary">
+        {t('pagination.total', { total: displayNumber(total) })}
       </span>
-      <Pagination className="w-auto mx-0 mr-4">
+      <Pagination className="w-auto mx-0 me-4">
         <PaginationContent>
           <PaginationItem>
             <PaginationPrevious onClick={handlePreviousPageChange} />
@@ -165,7 +168,7 @@ export function RAGFlowPagination({
                   onClick={handlePageChange(page)}
                   className="size-8"
                 >
-                  {page}
+                  {displayNumber(page)}
                 </PaginationLink>
               </PaginationItem>
             ),

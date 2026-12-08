@@ -87,7 +87,7 @@ const DialogContent = React.forwardRef<
             <DialogPrimitive.Close
               disabled={closeDisabled}
               className="
-        absolute right-4 top-4 p-2 rounded-sm opacity-70 outline-none text-text-secondary transition-colors
+        absolute end-4 top-4 p-2 rounded-sm opacity-70 outline-none text-text-secondary transition-colors
         hover:bg-border-button hover:text-text-primary
         focus-visible:bg-border-button focus-visible:text-text-primary
         disabled:pointer-events-none data-[state=open]:bg-bg-accent data-[state=open]:text-muted-foreground

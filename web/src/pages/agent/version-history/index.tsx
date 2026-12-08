@@ -29,7 +29,7 @@ import {
 } from '@/hooks/use-agent-request';
 import { useAgentVersionPermissions } from '@/ee/pages/agent/use-agent-version-permissions';
 import { cn } from '@/lib/utils';
-import { formatDate } from '@/utils/date';
+import { formatLocalizedDate } from '@/utils/date';
 import { ConnectionMode, ReactFlow, ReactFlowProvider } from '@xyflow/react';
 import {
   ArrowDownToLine,
@@ -69,7 +69,7 @@ type PendingAction =
 type EditingAlias = { versionId: string; alias: string } | null;
 
 export default function AgentVersionHistory() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { navigateToAgent } = useNavigatePage();
   const { id: canvasId } = useParams();
   const isPipeline = useIsPipeline();
@@ -242,7 +242,7 @@ export default function AgentVersionHistory() {
       <SidebarPageFrame
         containerClassName="mx-0 max-w-none gap-x-2.5"
         panelClassName="pt-2.5"
-        contentPanelClassName="pr-2.5 md:pr-2.5"
+        contentPanelClassName="pe-2.5 md:pe-2.5"
         sidebar={
           <aside className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
             <h1 className="mb-4 shrink-0 text-base font-medium text-text-primary">
@@ -294,7 +294,7 @@ export default function AgentVersionHistory() {
                             <Button
                               variant="static"
                               size="auto"
-                              className="ml-auto opacity-0 group-hover:opacity-100"
+                              className="ms-auto opacity-0 group-hover:opacity-100"
                               onClick={handleEditAlias(x.id, x.alias ?? '')}
                             >
                               {x.alias ? (
@@ -330,7 +330,7 @@ export default function AgentVersionHistory() {
                       <span className="pb-1 truncate">{agent?.title}</span>
                       {selectedAlias && (
                         <RAGFlowTooltip asChild tooltip={selectedAlias}>
-                          <span className="ml-2 max-w-[30%] truncate text-accent-primary text-sm">
+                          <span className="ms-2 max-w-[30%] truncate text-accent-primary text-sm">
                             {selectedAlias}
                           </span>
                         </RAGFlowTooltip>
@@ -338,7 +338,7 @@ export default function AgentVersionHistory() {
                     </div>
                     <p className="text-text-secondary text-xs">
                       {t('flow.version.created')}:{' '}
-                      {formatDate(agent?.create_date)}
+                      {formatLocalizedDate(agent?.create_date, i18n.language)}
                     </p>
                   </div>
 

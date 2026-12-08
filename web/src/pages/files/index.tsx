@@ -14,7 +14,7 @@ import { useGoToPreviousPageOnEmpty } from '@/hooks/logic-hooks';
 import { useClearSelectionOnPageChange } from '@/hooks/logic-hooks/use-clear-selection-on-page-change';
 import { useRowSelection } from '@/hooks/logic-hooks/use-row-selection';
 import { useFetchFileList } from '@/hooks/use-file-request';
-import { formatDate } from '@/utils/date';
+import { formatLocalizedDate } from '@/utils/date';
 import { LucidePlus } from 'lucide-react';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -37,7 +37,7 @@ import {
 import { useHandleUploadFile } from './use-upload-file';
 
 export default function Files() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const {
     fileUploadVisible,
     hideFileUploadModal,
@@ -163,7 +163,7 @@ export default function Files() {
         <FilesTable
           files={files}
           total={total}
-          createTime={formatDate(currentFolder?.create_time)}
+          createTime={formatLocalizedDate(currentFolder?.create_time, i18n.language)}
           pagination={pagination}
           setPagination={setPagination}
           loading={loading}

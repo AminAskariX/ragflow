@@ -2,9 +2,9 @@ import FileStatusBadge from '@/components/file-status-badge';
 import { RAGFlowAvatar } from '@/components/ragflow-avatar';
 import { RunningStatusMap } from '@/constants/knowledge';
 import { RunningStatus } from '@/pages/dataset/dataset/constant';
-import { formatDate } from '@/utils/date';
+import { formatLocalizedDate } from '@/utils/date';
 import { ColumnDef } from '@tanstack/react-table';
-import { t } from 'i18next';
+import i18n, { t } from 'i18next';
 import { IDataSourceLog } from './interface';
 import { getSummary } from './log-summary';
 
@@ -30,7 +30,7 @@ export const getDataSourceLogsTableColumns = ({
       cell: ({ row }) => (
         <div className="flex items-center gap-2 text-text-primary">
           {row.original.update_date
-            ? formatDate(row.original.update_date)
+            ? formatLocalizedDate(row.original.update_date, i18n.language)
             : '-'}
         </div>
       ),

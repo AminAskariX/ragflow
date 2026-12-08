@@ -40,7 +40,7 @@ import { useFetchFileList } from '@/hooks/use-file-request';
 import { IFile } from '@/interfaces/database/file-manager';
 import { cn } from '@/lib/utils';
 import { formatFileSize } from '@/utils/common-util';
-import { formatDate } from '@/utils/date';
+import { formatLocalizedDate } from '@/utils/date';
 import { pick } from 'lodash';
 import { useMemo, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -87,7 +87,7 @@ export function FilesTable({
   );
   const [columnVisibility, setColumnVisibility] =
     React.useState<VisibilityState>({});
-  const { t } = useTranslation('translation', {
+  const { t, i18n } = useTranslation('translation', {
     keyPrefix: 'fileManager',
   });
   const navigateToOtherFolder = useNavigateToOtherFolder();
@@ -230,7 +230,7 @@ export function FilesTable({
       },
       cell: ({ row }) => (
         <div className="lowercase">
-          {formatDate(row.getValue('create_time'))}
+          {formatLocalizedDate(row.getValue('create_time'), i18n.language)}
         </div>
       ),
     },
