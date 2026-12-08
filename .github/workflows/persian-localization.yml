@@ -3,9 +3,9 @@ on:
   workflow_dispatch:
   push:
     branches: ['feat/persian-localization']
-    paths: ['web/**', '.github/workflows/persian-localization.yml']
+    paths: ['web/**', 'docs/persian/benchmark/**', '.github/workflows/persian-localization.yml']
   pull_request:
-    paths: ['web/**', '.github/workflows/persian-localization.yml']
+    paths: ['web/**', 'docs/persian/benchmark/**', '.github/workflows/persian-localization.yml']
 permissions:
   contents: read
 jobs:
@@ -16,7 +16,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node web/scripts/check-persian.mjs
+      - run: node web/scripts/check-persian.mjs --require-complete
+      - run: node --test web/scripts/persian-translation-batch.test.mjs
+  retrieval-fixtures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test offline Persian retrieval evaluator
+        working-directory: docs/persian/benchmark
+        run: python -m unittest -v
   web-build:
     if: github.repository == 'AminAskariX/ragflow'
     runs-on: ubuntu-latest
