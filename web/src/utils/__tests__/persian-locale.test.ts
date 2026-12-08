@@ -1,5 +1,5 @@
 import { formatLocalizedDate, formatDate, formatStandardDate, formatIsoDateTime } from '../date';
-import { formatPersianDate, isPersianLocale, normalizePersianDigits, parsePersianDateInput, parsePersianDateTimeInput, normalizePersianSearch, parsePersianPeriodInput, formatPersianPeriod } from '../persian-locale';
+import { formatPersianDate, isPersianLocale, normalizePersianDigits, parsePersianDateInput, parsePersianDateTimeInput, normalizePersianSearch, parsePersianPeriodInput, formatPersianPeriod, parseClockInput, toPersianDigits } from '../persian-locale';
 
 describe('Persian localization presentation', () => {
   const instant = new Date('2024-03-19T20:30:00Z');
@@ -104,4 +104,16 @@ describe('Explicit Jalali periods', () => {
   test('formats year independently from Gregorian date', () => {
     expect(formatPersianPeriod(new Date(2025, 2, 20), 'year')).toBe('۱۴۰۳');
   });
+});
+
+describe('localized clock input', () => {
+  test('reads 24-hour Persian digits', () => expect(parseClockInput('۲۳:۰۵:۰۹', true, false)).toEqual({ hour: 23, minute: 5, second: 9 }));
+  test('reads hours/minutes without seconds', () => expect(parseClockInput('08:15', false, false)).toEqual({ hour: 8, minute: 15, second: 0 }));
+  test('reads 12-hour time with and without seconds', () => {
+    expect(parseClockInput('۱۲:۳۰ AM', false, true)?.hour).toBe(0);
+    expect(parseClockInput('02:30:45 PM', true, true)).toEqual({ hour: 14, minute: 30, second: 45 });
+    expect(parseClockInput('02:30', false, true, 17)?.hour).toBe(14);
+  });
+  test.each(['24:00', '11:60', '11:00 PM'])('rejects invalid 24-hour time %s', value => expect(parseClockInput(value, false, false)).toBeUndefined());
+  test('keeps clock separators when converting digits', () => expect(toPersianDigits('12:05')).toBe('۱۲:۰۵'));
 });

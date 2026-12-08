@@ -111,7 +111,9 @@ export default {
         "nameRequired": "نام باید ۱ تا ۶۴ نویسه و شامل حروف، اعداد، خط تیره و زیرخط باشد.",
         "urlPlaceholder": "https://api.example.com/v1/mcp",
         "tokenPlaceholder": "مثلاً eyJhbGciOiJIUzI1Ni..."
-      }
+      },
+      "selectTime": "انتخاب ساعت",
+      "clockNow": "اکنون"
     },
     "login": {
       "loginTitle": "ورود به حساب کاربری",

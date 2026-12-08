@@ -106,3 +106,26 @@ export const persianMonthNames = [
   'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
   'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند',
 ] as const;
+
+export function toPersianDigits(value: string): string {
+  return value.replace(/[0-9]/g, digit => String.fromCharCode(0x06f0 + Number(digit)));
+}
+
+/** Parse a wall-clock value without altering the input's date or timezone. */
+export function parseClockInput(value: string, seconds: boolean, twelveHour: boolean, currentHour = 0) {
+  const pattern = seconds
+    ? /^(\d{1,2}):(\d{1,2}):(\d{1,2})(?:\s*(AM|PM))?$/i
+    : /^(\d{1,2}):(\d{1,2})(?:\s*(AM|PM))?$/i;
+  const match = pattern.exec(normalizePersianDigits(value.trim()));
+  if (!match) return undefined;
+  let hour = Number(match[1]);
+  const minute = Number(match[2]);
+  const second = seconds ? Number(match[3]) : 0;
+  const marker = match[seconds ? 4 : 3]?.toUpperCase();
+  if (minute > 59 || second > 59) return undefined;
+  if (twelveHour) {
+    if (hour < 1 || hour > 12) return undefined;
+    hour = hour % 12 + ((marker ? marker === 'PM' : currentHour >= 12) ? 12 : 0);
+  } else if (hour > 23 || marker) return undefined;
+  return { hour, minute, second };
+}

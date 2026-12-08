@@ -1,6 +1,8 @@
 export default {
   translation: {
     common: {
+      clockNow: 'Now',
+      selectTime: 'Select time',
       confirm: 'Confirm',
       back: 'Back',
       noResults: 'No results found',
