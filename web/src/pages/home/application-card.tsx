@@ -1,7 +1,7 @@
 import { RAGFlowAvatar } from '@/components/ragflow-avatar';
 import { Card, CardContent } from '@/components/ui/card';
-import { formatDate } from '@/utils/date';
-import { t } from 'i18next';
+import { formatLocalizedDate } from '@/utils/date';
+import { useTranslation } from 'react-i18next';
 import { ChevronRight } from 'lucide-react';
 
 type ApplicationCardProps = {
@@ -19,6 +19,7 @@ export function ApplicationCard({
   onClick,
   moreDropdown,
 }: ApplicationCardProps) {
+  const { i18n } = useTranslation();
   return (
     <Card className="w-[264px]" onClick={onClick} as="article">
       <CardContent className="p-2.5 group flex justify-between w-full">
@@ -35,7 +36,7 @@ export function ApplicationCard({
               {app.title}
             </h3>
             <p className="text-xs font-normal text-text-secondary">
-              {formatDate(app.update_time)}
+              {formatLocalizedDate(app.update_time, i18n?.language)}
             </p>
           </div>
         </div>
@@ -51,6 +52,7 @@ export type SeeAllAppCardProps = {
 };
 
 export function SeeAllAppCard({ click }: SeeAllAppCardProps) {
+  const { t } = useTranslation();
   return (
     <Card
       className="w-full min-h-[76px] cursor-pointer"
@@ -58,7 +60,7 @@ export function SeeAllAppCard({ click }: SeeAllAppCardProps) {
       tabIndex={0}
     >
       <CardContent className="p-2.5 pt-1 w-full h-full flex items-center justify-center gap-1.5 text-text-secondary">
-        {t('common.seeAll')} <ChevronRight className="size-4" />
+        {t('common.seeAll')} <ChevronRight className="size-4 rtl:rotate-180" />
       </CardContent>
     </Card>
   );

@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { DatePicker } from '@/components/ui/date-picker';
 import { Input } from '@/components/ui/input';
-import { formatDate } from '@/utils/date';
+import { formatLocalizedDate } from '@/utils/date';
 import { ColumnDef, Row, Table } from '@tanstack/react-table';
 import dayjs from 'dayjs';
 import { ListChevronsDownUp, LucidePencil, Trash2 } from 'lucide-react';
@@ -47,7 +47,7 @@ export const useMetadataColumns = ({
   setShouldSave,
   addUpdateValue,
 }: IUseMetadataColumns) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [deleteDialogContent, setDeleteDialogContent] = useState({
     visible: false,
     title: '',
@@ -322,7 +322,7 @@ export const useMetadataColumns = ({
                       <div className="flex gap-1 items-center">
                         <div className="text-sm truncate max-w-24">
                           {row.original.valueType === metadataValueTypeEnum.time
-                            ? formatDate(value)
+                            ? formatLocalizedDate(value, i18n?.language)
                             : value}
                         </div>
                         {isDeleteSingleValue && !readOnly && (
@@ -437,6 +437,7 @@ export const useMetadataColumns = ({
   }, [
     handleDeleteSingleRow,
     t,
+    i18n?.language,
     handleDeleteSingleValue,
     isShowDescription,
     readOnly,
