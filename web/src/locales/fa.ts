@@ -113,7 +113,9 @@ export default {
         "tokenPlaceholder": "مثلاً eyJhbGciOiJIUzI1Ni..."
       },
       "selectTime": "انتخاب ساعت",
-      "clockNow": "اکنون"
+      "clockNow": "اکنون",
+      "loadingData": "در حال بارگیری…",
+      "apiToken": "توکن"
     },
     "login": {
       "loginTitle": "ورود به حساب کاربری",
@@ -3251,7 +3253,11 @@ export default {
       },
       "deleteWhitelistEmailConfirmation": "آیا از حذف این ایمیل از فهرست مجاز مطمئن هستید؟ این عملیات قابل بازگشت نیست.",
       "importFileTips": "فایل باید یک ستون با سربرگ <code>email</code> داشته باشد.",
-      "deleteRoleConfirmation": "آیا از حذف این نقش مطمئن هستید؟ این عملیات قابل بازگشت نیست."
+      "deleteRoleConfirmation": "آیا از حذف این نقش مطمئن هستید؟ این عملیات قابل بازگشت نیست.",
+      "executorLag": "عقب‌ماندگی",
+      "executorPending": "در انتظار",
+      "executorDone": "انجام‌شده",
+      "executorFailed": "ناموفق"
     },
     "datasetOverview": {
       "downloadTip": "فایل‌ها در حال دریافت از منابع داده هستند.",

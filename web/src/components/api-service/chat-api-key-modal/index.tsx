@@ -32,7 +32,8 @@ import {
 } from '@/components/ui/table';
 import { useTranslate } from '@/hooks/common-hooks';
 import { IModalProps } from '@/interfaces/common';
-import { formatDate } from '@/utils/date';
+import { formatLocalizedDate } from '@/utils/date';
+import { useTranslation } from 'react-i18next';
 import { Trash2 } from 'lucide-react';
 import { useOperateApiKey } from '../hooks';
 
@@ -44,6 +45,7 @@ const ChatApiKeyModal = ({
   const { createToken, removeToken, tokenList, listLoading, creatingLoading } =
     useOperateApiKey(idKey, dialogId);
   const { t } = useTranslate('chat');
+  const { t: tRoot, i18n } = useTranslation();
 
   return (
     <>
@@ -54,12 +56,12 @@ const ChatApiKeyModal = ({
           </DialogHeader>
           <div className="space-y-4 flex flex-col min-h-0">
             {listLoading ? (
-              <div className="flex justify-center py-8">Loading...</div>
+              <div className="flex justify-center py-8">{tRoot('common.loadingData', 'Loading...')}</div>
             ) : (
               <Table rootClassName="min-h-0 shrink">
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Token</TableHead>
+                    <TableHead>{tRoot('common.apiToken', 'Token')}</TableHead>
                     <TableHead>{t('created')}</TableHead>
                     <TableHead>{t('action')}</TableHead>
                   </TableRow>
@@ -67,16 +69,17 @@ const ChatApiKeyModal = ({
                 <TableBody>
                   {tokenList?.map((tokenItem) => (
                     <TableRow key={tokenItem.token}>
-                      <TableCell className="font-medium break-all">
+                      <TableCell className="font-medium break-all" dir="ltr">
                         {tokenItem.token}
                       </TableCell>
-                      <TableCell>{formatDate(tokenItem.create_time)}</TableCell>
+                      <TableCell>{formatLocalizedDate(tokenItem.create_time, i18n?.language)}</TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">
                           <CopyToClipboard text={tokenItem.token} />
                           <Button
                             variant="ghost"
                             size="icon"
+                            aria-label={tRoot('common.delete', 'Delete')}
                             onClick={() => removeToken(tokenItem.token)}
                           >
                             <Trash2 className="h-4 w-4" />

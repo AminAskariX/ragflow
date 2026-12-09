@@ -1,6 +1,8 @@
 export default {
   translation: {
     common: {
+      loadingData: "Loading...",
+      apiToken: "Token",
       clockNow: 'Now',
       selectTime: 'Select time',
       confirm: 'Confirm',
@@ -4644,6 +4646,10 @@ Important structured information may include: names, dates, locations, events, k
     },
 
     admin: {
+      executorLag: "Lag",
+      executorPending: "Pending",
+      executorDone: "done",
+      executorFailed: "failed",
       loginTitle: 'Admin console',
       title: 'RAGFlow',
       confirm: 'Confirm',
