@@ -94,3 +94,11 @@ See [testing guide](TESTING.md) for reproduction and manual acceptance scope.
 - Added an AST-based review inventory for visible English JSX literals, DatePicker consumers and raw date formatting calls, with three independent tests. CI produces a JSON artifact; candidates require human review and do not imply missing translations.
 - Fixed the shared time picker's broken regex-group extraction, added Persian numeric display and input, 12-hour clock parsing, translated labels, and disabled option handling. Added two locale keys in both en/fa (3,677 expected) and seven utility tests. Latest CI not yet verified.
 - No live retrieval/OCR or browser acceptance claimed. Fork draft remains open; upstream write permissions remain restricted.
+
+## 2026-12-09 — audit-driven localization and calendar type fixes
+
+- Run [48181783816](https://github.com/AminAskariX/ragflow/actions/runs/48181783816) confirmed all 3,677 dictionary keys, 85 Jest tests in six suites, the AST audit and production build. It reported 62 TypeScript diagnostics, including two new redundant comparisons in DatePicker. Removed those two redundant narrowed checks in commit 6ab6963; new CI verification is pending.
+- Reviewed the downloaded audit artifact: 308 visible-text/attribute candidates, 42 raw date-format calls and three DatePicker usages. These are review candidates, not untranslated-string counts. Google Scholar's year selector explicitly retains Gregorian publication years; the two metadata day/date-time pickers use the existing automatic Persian presentation while retaining wire format.
+- Migrated display-only date calls in 19 files across administration, documents, agent history/logs, cards, memory, charts, team and metadata filters. Metadata filter identifiers, date serialization and export formats are unchanged. Locale changes are included in affected memo dependencies.
+- Added 27 English/Persian keys for Box, Gmail and Google Drive OAuth setup dialogs, state labels and action buttons (3,704 expected total). Backend errors and remaining transient status/toast messages were not translated in this batch.
+- Current branch changes are committed; the newest run is not yet available in the Actions results checked this turn. No browser or actual OCR/retrieval acceptance, upstream merge or stable release is claimed.
