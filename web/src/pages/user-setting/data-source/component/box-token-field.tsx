@@ -1,3 +1,4 @@
+import i18next from 'i18next';
 import { useTranslation } from 'react-i18next';
 /*
  *  Copyright 2026 The InfiniFlow Authors. All Rights Reserved.
@@ -50,6 +51,8 @@ type BoxCredentials = {
 };
 
 type BoxAuthStatus = 'idle' | 'waiting' | 'success' | 'error';
+
+const oauthMessage = (key: string, fallback: string) => i18next.t('setting.oauthUi.' + key, fallback);
 
 const parseBoxCredentials = (content?: string): BoxCredentials | null => {
   if (!content) return null;
@@ -166,7 +169,7 @@ const BoxTokenField = ({ value, onChange }: BoxTokenFieldProps) => {
           }
 
           onChange(JSON.stringify(finalValue));
-          message.success('Box authorization completed.');
+          message.success(oauthMessage('boxCompleted', "Box authorization completed."));
           clearWebState();
           resetWebStatus();
           setDialogOpen(false);
@@ -176,7 +179,7 @@ const BoxTokenField = ({ value, onChange }: BoxTokenFieldProps) => {
         if (data.code === 106) {
           setWebStatus('waiting');
           setWebStatusMessage(
-            'Authorization confirmed. Finalizing credentials...',
+            oauthMessage('finalizingCredentials', "Authorization confirmed. Finalizing credentials..."),
           );
           if (webPollTimerRef.current) {
             clearTimeout(webPollTimerRef.current);
@@ -188,15 +191,15 @@ const BoxTokenField = ({ value, onChange }: BoxTokenFieldProps) => {
           return;
         }
 
-        const errorMessage = data.message || 'Authorization failed.';
+        const errorMessage = data.message || oauthMessage('authFailed', "Authorization failed.");
         message.error(errorMessage);
         setWebStatus('error');
         setWebStatusMessage(errorMessage);
         clearWebState();
       } catch {
-        message.error('Unable to retrieve authorization result.');
+        message.error(oauthMessage('resultFailed', "Unable to retrieve authorization result."));
         setWebStatus('error');
-        setWebStatusMessage('Unable to retrieve authorization result.');
+        setWebStatusMessage(oauthMessage('resultFailed', "Unable to retrieve authorization result."));
         clearWebState();
       }
     },
@@ -227,11 +230,11 @@ const BoxTokenField = ({ value, onChange }: BoxTokenFieldProps) => {
       if (payload.status === 'success') {
         setWebStatus('waiting');
         setWebStatusMessage(
-          'Authorization confirmed. Finalizing credentials...',
+          oauthMessage('finalizingCredentials', "Authorization confirmed. Finalizing credentials..."),
         );
         fetchWebResult(targetFlowId);
       } else {
-        const errorMessage = payload.message || 'Authorization failed.';
+        const errorMessage = payload.message || oauthMessage('authFailed', "Authorization failed.");
         message.error(errorMessage);
         setWebStatus('error');
         setWebStatusMessage(errorMessage);
@@ -257,18 +260,18 @@ const BoxTokenField = ({ value, onChange }: BoxTokenFieldProps) => {
 
   const handleManualWebCheck = useCallback(() => {
     if (!webFlowId) {
-      message.info('Start browser authorization first.');
+      message.info(oauthMessage('startFirst', "Start browser authorization first."));
       return;
     }
     setWebStatus('waiting');
-    setWebStatusMessage('Checking authorization status...');
+    setWebStatusMessage(oauthMessage('checking', "Checking authorization status..."));
     fetchWebResult(webFlowId);
   }, [fetchWebResult, webFlowId]);
 
   const handleSubmit = useCallback(async () => {
     if (!clientId.trim() || !clientSecret.trim() || !redirectUri.trim()) {
       message.error(
-        'Please fill in Client ID, Client Secret, and Redirect URI.',
+        oauthMessage('boxFieldsRequired', "Please fill in Client ID, Client Secret, and Redirect URI."),
       );
       return;
     }
@@ -304,7 +307,7 @@ const BoxTokenField = ({ value, onChange }: BoxTokenFieldProps) => {
         );
         if (!popup) {
           message.error(
-            'Popup was blocked. Please allow popups for this site.',
+            oauthMessage('popupBlocked', "Popup was blocked. Please allow popups for this site."),
           );
           clearWebState();
           return;
@@ -316,16 +319,16 @@ const BoxTokenField = ({ value, onChange }: BoxTokenFieldProps) => {
         webFlowIdRef.current = flowId;
         setWebStatus('waiting');
         setWebStatusMessage(
-          'Complete the Box consent in the opened window and return here.',
+          oauthMessage('boxConsent', "Complete the Box consent in the opened window and return here."),
         );
         message.info(
-          'Authorization window opened. Complete the Box consent to continue.',
+          oauthMessage('boxOpened', "Authorization window opened. Complete the Box consent to continue."),
         );
       } else {
-        message.error(data.message || 'Failed to start Box authorization.');
+        message.error(data.message || oauthMessage('boxStartFailed', "Failed to start Box authorization."));
       }
     } catch {
-      message.error('Failed to start Box authorization.');
+      message.error(oauthMessage('boxStartFailed', "Failed to start Box authorization."));
     } finally {
       setSubmitLoading(false);
     }

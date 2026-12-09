@@ -1,3 +1,4 @@
+import i18next from 'i18next';
 import { useTranslation } from 'react-i18next';
 /*
  *  Copyright 2026 The InfiniFlow Authors. All Rights Reserved.
@@ -40,6 +41,8 @@ type GoogleDriveTokenFieldProps = {
   onChange: (value: any) => void;
 };
 
+const oauthMessage = (key: string, fallback: string) => i18next.t('setting.oauthUi.' + key, fallback);
+
 const credentialHasRefreshToken = (content: string) => {
   try {
     const parsed = JSON.parse(content);
@@ -54,12 +57,12 @@ const describeCredentials = (content?: string) => {
   try {
     const parsed = JSON.parse(content);
     if (parsed?.refresh_token) {
-      return 'Uploaded OAuth tokens with a refresh token.';
+      return oauthMessage('refreshToken', "Uploaded OAuth tokens with a refresh token.");
     }
     if (parsed?.installed || parsed?.web) {
-      return 'Client credentials detected. Complete verification to mint long-lived tokens.';
+      return oauthMessage('clientDetected', "Client credentials detected. Complete verification to mint long-lived tokens.");
     }
-    return 'Stored Google credential JSON.';
+    return oauthMessage('storedJson', "Stored Google credential JSON.");
   } catch {
     return '';
   }
@@ -114,6 +117,7 @@ const GoogleDriveTokenField = ({
   value,
   onChange,
 }: GoogleDriveTokenFieldProps) => {
+  const { t, i18n } = useTranslation();
   const [files, setFiles] = useState<File[]>([]);
   const [pendingCredentials, setPendingCredentials] = useState<string>('');
   const [redirectUri, setRedirectUri] = useState('');
@@ -156,7 +160,7 @@ const GoogleDriveTokenField = ({
     }
   }, [dialogOpen, value]);
 
-  const credentialSummary = useMemo(() => describeCredentials(value), [value]);
+  const credentialSummary = useMemo(() => describeCredentials(value), [value, i18n?.language]);
   const hasVerifiedTokens = useMemo(
     () => Boolean(value && credentialHasRefreshToken(value)),
     [value],
@@ -191,13 +195,13 @@ const GoogleDriveTokenField = ({
               : JSON.stringify(data.data.credentials);
           onChange(withRedirectUri(rawCredentials, redirectUri));
           setPendingCredentials('');
-          message.success('Google Drive credentials verified.');
+          message.success(oauthMessage('driveVerified', "Google Drive credentials verified."));
           resetDialog(false);
           return;
         }
         if (data.code === 106) {
           setWebStatus('waiting');
-          setWebStatusMessage('Authorization confirmed. Finalizing tokens...');
+          setWebStatusMessage(oauthMessage('finalizingTokens', "Authorization confirmed. Finalizing tokens..."));
           if (webPollTimerRef.current) {
             clearTimeout(webPollTimerRef.current);
           }
@@ -207,10 +211,10 @@ const GoogleDriveTokenField = ({
           );
           return;
         }
-        message.error(data.message || 'Authorization failed.');
+        message.error(data.message || oauthMessage('authFailed', "Authorization failed."));
         clearWebState();
       } catch {
-        message.error('Unable to retrieve authorization result.');
+        message.error(oauthMessage('resultFailed', "Unable to retrieve authorization result."));
         clearWebState();
       }
     },
@@ -232,11 +236,11 @@ const GoogleDriveTokenField = ({
 
       if (payload.status === 'success') {
         setWebStatus('waiting');
-        setWebStatusMessage('Authorization confirmed. Finalizing tokens...');
+        setWebStatusMessage(oauthMessage('finalizingTokens', "Authorization confirmed. Finalizing tokens..."));
         fetchWebResult(payload.flowId);
       } else {
         message.error(
-          payload.message || 'Authorization window reported an error.',
+          payload.message || oauthMessage('windowError', "Authorization window reported an error."),
         );
         clearWebState();
       }
@@ -262,7 +266,7 @@ const GoogleDriveTokenField = ({
           try {
             JSON.parse(text);
           } catch {
-            message.error('Invalid JSON file.');
+            message.error(oauthMessage('invalidJson', "Invalid JSON file."));
             setFiles([]);
             clearWebState();
             return;
@@ -274,17 +278,17 @@ const GoogleDriveTokenField = ({
           if (credentialHasRefreshToken(text)) {
             onChange(withRedirectUri(text, extractedRedirectUri));
             setPendingCredentials('');
-            message.success('OAuth credentials uploaded.');
+            message.success(oauthMessage('oauthUploaded', "OAuth credentials uploaded."));
             return;
           }
           setPendingCredentials(text);
           setDialogOpen(true);
           message.info(
-            'Client configuration uploaded. Verification is required to finish setup.',
+            oauthMessage('clientUploaded', "Client configuration uploaded. Verification is required to finish setup."),
           );
         })
         .catch(() => {
-          message.error('Unable to read the uploaded file.');
+          message.error(oauthMessage('readFailed', "Unable to read the uploaded file."));
           setFiles([]);
         });
     },
@@ -293,11 +297,11 @@ const GoogleDriveTokenField = ({
 
   const handleStartWebAuthorization = useCallback(async () => {
     if (!pendingCredentials) {
-      message.error('No Google credential file detected.');
+      message.error(oauthMessage('noCredential', "No Google credential file detected."));
       return;
     }
     if (!redirectUri.trim()) {
-      message.error('Please fill in Redirect URI.');
+      message.error(oauthMessage('redirectRequired', "Please fill in Redirect URI."));
       return;
     }
     const trimmedRedirectUri = redirectUri.trim();
@@ -317,7 +321,7 @@ const GoogleDriveTokenField = ({
         );
         if (!popup) {
           message.error(
-            'Popup was blocked. Please allow popups for this site.',
+            oauthMessage('popupBlocked', "Popup was blocked. Please allow popups for this site."),
           );
           return;
         }
@@ -325,12 +329,12 @@ const GoogleDriveTokenField = ({
         webFlowIdRef.current = flowId;
         setWebFlowId(flowId);
         setWebStatus('waiting');
-        setWebStatusMessage('Complete the Google consent in the popup window.');
+        setWebStatusMessage(oauthMessage('googlePopup', "Complete the Google consent in the popup window."));
       } else {
-        message.error(data.message || 'Failed to start browser authorization.');
+        message.error(data.message || oauthMessage('startFailed', "Failed to start browser authorization."));
       }
     } catch {
-      message.error('Failed to start browser authorization.');
+      message.error(oauthMessage('startFailed', "Failed to start browser authorization."));
     } finally {
       setWebAuthLoading(false);
     }
@@ -338,22 +342,21 @@ const GoogleDriveTokenField = ({
 
   const handleManualWebCheck = useCallback(() => {
     if (!webFlowId) {
-      message.info('Start browser authorization first.');
+      message.info(oauthMessage('startFirst', "Start browser authorization first."));
       return;
     }
     setWebStatus('waiting');
-    setWebStatusMessage('Checking authorization status...');
+    setWebStatusMessage(oauthMessage('checking', "Checking authorization status..."));
     fetchWebResult(webFlowId);
   }, [fetchWebResult, webFlowId]);
 
   const handleCancel = useCallback(() => {
     message.warning(
-      'Verification canceled. Upload the credential again to restart.',
+      oauthMessage('canceled', "Verification canceled. Upload the credential again to restart."),
     );
     resetDialog(true);
   }, [resetDialog]);
 
-  const { t } = useTranslation();
   return (
     <div className="flex w-full flex-col gap-3">
       {(credentialSummary ||
