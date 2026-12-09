@@ -4,7 +4,7 @@ import { TruncatedText } from '@/components/truncated-text';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { ICompilationTemplateGroup } from '@/interfaces/database/compilation-template';
-import { formatDate } from '@/utils/date';
+import { formatLocalizedDate } from '@/utils/date';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -22,7 +22,7 @@ export function CompilationTemplateCard({
   onClick,
   onDelete,
 }: CompilationTemplateCardProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const kinds = useMemo(
     () => Array.from(new Set((data.templates ?? []).map((item) => item.kind))),
     [data.templates],
@@ -70,7 +70,7 @@ export function CompilationTemplateCard({
 
           <div className="flex items-center gap-2 mt-1 min-w-0 text-sm text-text-secondary">
             <span className="whitespace-nowrap">{t('flow.lastSavedAt')}:</span>
-            <p className="truncate">{formatDate(data.update_time)}</p>
+            <p className="truncate">{formatLocalizedDate(data.update_time, i18n?.language)}</p>
           </div>
         </div>
       </CardContent>

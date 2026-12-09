@@ -43,7 +43,7 @@ import {
 import { useNavigatePage } from '@/hooks/logic-hooks/navigate-hooks';
 import fileManagerService from '@/services/file-manager-service';
 import { formatFileSize } from '@/utils/common-util';
-import { formatDate } from '@/utils/date';
+import { formatLocalizedDate } from '@/utils/date';
 import { cn } from '@/lib/utils';
 import {
   Eye,
@@ -98,7 +98,7 @@ const formatRelative = (timestamp: number): string => {
 };
 
 const SkillsPage: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { pathname } = useLocation();
   const { navigateToFolder } = useNavigatePage();
   const [spaces, setSpaces] = useState<Array<{ id: string; name: string }>>([]);
@@ -787,7 +787,7 @@ const SkillsPage: React.FC = () => {
                           </TableCell>
                           <TableCell className="text-sm text-text-secondary">
                             {spaceDetails[space.id]?.createTime
-                              ? formatDate(spaceDetails[space.id].createTime)
+                              ? formatLocalizedDate(spaceDetails[space.id].createTime, i18n?.language)
                               : '-'}
                           </TableCell>
                           <TableCell className="text-sm text-text-secondary">

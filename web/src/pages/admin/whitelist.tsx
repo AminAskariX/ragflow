@@ -62,7 +62,7 @@ import {
 
 import { EMPTY_DATA, createFuzzySearchFn, getSortIcon } from './utils';
 
-import { formatDate } from '@/utils/date';
+import { formatLocalizedDate } from '@/utils/date';
 
 import dayjs from 'dayjs';
 import useCreateEmailForm from './forms/email-form';
@@ -79,7 +79,7 @@ const globalFilterFn = createFuzzySearchFn<AdminService.ListWhitelistItem>([
 ]);
 
 function AdminWhitelist() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
 
   const createEmailForm = useCreateEmailForm();
@@ -180,11 +180,11 @@ function AdminWhitelist() {
       }),
       columnHelper.accessor('create_date', {
         header: t('admin.createDate'),
-        cell: ({ row }) => formatDate(row.original.create_time),
+        cell: ({ row }) => formatLocalizedDate(row.original.create_time, i18n?.language),
       }),
       columnHelper.accessor('update_date', {
         header: t('admin.updateDate'),
-        cell: ({ row }) => formatDate(row.original.update_time),
+        cell: ({ row }) => formatLocalizedDate(row.original.update_time, i18n?.language),
       }),
       columnHelper.display({
         id: 'actions',
@@ -217,7 +217,7 @@ function AdminWhitelist() {
         ),
       }),
     ],
-    [t],
+    [t, i18n?.language],
   );
 
   const table = useReactTable({

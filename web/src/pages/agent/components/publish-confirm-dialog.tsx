@@ -1,7 +1,7 @@
 import { RAGFlowAvatar } from '@/components/ragflow-avatar';
 import { ButtonLoading } from '@/components/ui/button';
 import { IFlow } from '@/interfaces/database/agent';
-import { formatDate } from '@/utils/date';
+import { formatLocalizedDate } from '@/utils/date';
 import { BookPlus } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -19,16 +19,16 @@ export function PublishConfirmDialog({
   loading,
   onPublish,
 }: PublishConfirmDialogProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const isPipeline = useIsPipeline();
 
   const lastPublished = useMemo(() => {
     if (agentDetail?.last_publish_time) {
-      return formatDate(agentDetail.last_publish_time);
+      return formatLocalizedDate(agentDetail.last_publish_time, i18n?.language);
     }
     return '';
-  }, [agentDetail.last_publish_time]);
+  }, [agentDetail.last_publish_time, i18n?.language]);
 
   const handleTriggerClick = useCallback(() => {
     setOpen(true);

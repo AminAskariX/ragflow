@@ -1,7 +1,7 @@
 import { ContainerSheet } from '@/components/container-sheet';
 import { IDocumentInfo } from '@/interfaces/database/document';
 import { formatFileSize } from '@/utils/common-util';
-import { formatDate } from '@/utils/date';
+import { formatLocalizedDate } from '@/utils/date';
 import { useTranslation } from 'react-i18next';
 
 const InfoFields = [
@@ -14,14 +14,14 @@ const InfoFields = [
 
 type InfoField = (typeof InfoFields)[number];
 
-function formatInfoValue(field: InfoField, document: IDocumentInfo) {
+function formatInfoValue(field: InfoField, document: IDocumentInfo, language?: string) {
   switch (field) {
     case 'size':
       return formatFileSize(document.size);
     case 'create_time':
-      return formatDate(document.create_time);
+      return formatLocalizedDate(document.create_time, language);
     case 'update_time':
-      return formatDate(document.update_time);
+      return formatLocalizedDate(document.update_time, language);
     default:
       return document[field];
   }
@@ -38,7 +38,7 @@ export function DocumentInfoSheet({
   container,
   onClose,
 }: DocumentInfoSheetProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   return (
     <ContainerSheet
@@ -56,7 +56,7 @@ export function DocumentInfoSheet({
               })}
             </dt>
             <dd className="min-w-0 flex-1 break-words text-text-primary">
-              {formatInfoValue(key, document)}
+              {formatInfoValue(key, document, i18n?.language)}
             </dd>
           </div>
         ))}

@@ -18,7 +18,7 @@ import {
   IAgentLogMessage,
   IAgentLogResponse,
 } from '@/interfaces/database/agent';
-import { formatDate } from '@/utils/date';
+import { formatLocalizedDate } from '@/utils/date';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
@@ -47,7 +47,7 @@ const getEndOfToday = (): Date => {
 };
 
 const AgentLogPage: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { navigateToAgents, navigateToAgent } = useNavigatePage();
   // Zero-arg wrapper: passing navigateToAgents straight to onClick would feed
   // the click event into its canvasCategory parameter.
@@ -109,7 +109,7 @@ const AgentLogPage: React.FC = () => {
       key: 'update_date',
       sortable: true,
       render(_text: string, record: IAgentLogResponse) {
-        return formatDate(record.update_time);
+        return formatLocalizedDate(record.update_time, i18n?.language);
       },
     },
     {
@@ -118,7 +118,7 @@ const AgentLogPage: React.FC = () => {
       key: 'create_date',
       sortable: true,
       render(_text: string, record: IAgentLogResponse) {
-        return formatDate(record.create_time);
+        return formatLocalizedDate(record.create_time, i18n?.language);
       },
     },
     {

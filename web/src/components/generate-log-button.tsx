@@ -19,7 +19,7 @@ import { Modal } from '@/components/ui/modal/modal';
 import { GenerateType, GenerateTypeMap } from '@/constants/knowledge';
 import { useUnBindTask } from '@/hooks/use-dataset-generate';
 import { cn } from '@/lib/utils';
-import { formatDate } from '@/utils/date';
+import { formatLocalizedDate } from '@/utils/date';
 import { lowerFirst } from 'lodash';
 import { Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -41,7 +41,7 @@ export type IGenerateLogProps = IGenerateLogButtonProps & {
 };
 
 export function GenerateLogButton(props: IGenerateLogProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { message, finish_at, type, onDelete } = props;
 
   const { handleUnbindTask } = useUnBindTask();
@@ -111,7 +111,7 @@ export function GenerateLogButton(props: IGenerateLogProps) {
           <>
             <div>
               {message || t('knowledgeDetails.generatedOn')}
-              {formatDate(finish_at)}
+              {formatLocalizedDate(finish_at, i18n?.language)}
             </div>
             <Trash2
               size={14}

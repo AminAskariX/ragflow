@@ -29,14 +29,14 @@ import {
   useFetchUserInfo,
   useListTenant,
 } from '@/hooks/use-user-setting-request';
-import { formatDate } from '@/utils/date';
+import { formatLocalizedDate } from '@/utils/date';
 import { ArrowDown, ArrowUp, ArrowUpDown, LogOut } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TenantMembershipStatus, TenantRole } from '../constants';
 import { useHandleAgreeTenant, useHandleQuitUser } from './hooks';
 const TenantTable = ({ searchTerm }: { searchTerm: string }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { data, loading } = useListTenant();
   const { handleAgree } = useHandleAgreeTenant();
   const { data: user } = useFetchUserInfo();
@@ -132,7 +132,7 @@ const TenantTable = ({ searchTerm }: { searchTerm: string }) => {
                   <SearchHighlight text={tenant.nickname} query={searchTerm} />
                 </TableCell>
                 <TableCell className="p-4">
-                  {formatDate(tenant.update_date)}
+                  {formatLocalizedDate(tenant.update_date, i18n?.language)}
                 </TableCell>
                 <TableCell className="p-4">
                   <SearchHighlight text={tenant.email} query={searchTerm} />

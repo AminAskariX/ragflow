@@ -14,14 +14,14 @@ import { Button } from '@/components/ui/button';
 import { Card, CardHeader } from '@/components/ui/card';
 
 import { getUserDetails } from '@/services/admin-service';
-import { formatDate } from '@/utils/date';
+import { formatLocalizedDate } from '@/utils/date';
 
 import UserDetailAssets from '@/ee/pages/admin/user-detail-assets';
 import { parseBooleanish } from './utils';
 
 function AdminUserDetail() {
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { id } = useParams();
 
   const { data: detail } = useQuery({
@@ -80,21 +80,21 @@ function AdminUserDetail() {
               <div className="text-sm text-text-secondary mb-2">
                 {t('admin.lastLoginTime')}
               </div>
-              <div>{formatDate(detail?.last_login_time) || '-'}</div>
+              <div>{formatLocalizedDate(detail?.last_login_time, i18n?.language) || '-'}</div>
             </div>
 
             <div>
               <div className="text-sm text-text-secondary mb-2">
                 {t('admin.createTime')}
               </div>
-              <div>{formatDate(detail?.create_date) || '-'}</div>
+              <div>{formatLocalizedDate(detail?.create_date, i18n?.language) || '-'}</div>
             </div>
 
             <div>
               <div className="text-sm text-text-secondary mb-2">
                 {t('admin.lastUpdateTime')}
               </div>
-              <div>{formatDate(detail?.update_date) || '-'}</div>
+              <div>{formatLocalizedDate(detail?.update_date, i18n?.language) || '-'}</div>
             </div>
 
             <div>
