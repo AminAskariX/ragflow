@@ -102,3 +102,11 @@ See [testing guide](TESTING.md) for reproduction and manual acceptance scope.
 - Migrated display-only date calls in 19 files across administration, documents, agent history/logs, cards, memory, charts, team and metadata filters. Metadata filter identifiers, date serialization and export formats are unchanged. Locale changes are included in affected memo dependencies.
 - Added 27 English/Persian keys for Box, Gmail and Google Drive OAuth setup dialogs, state labels and action buttons (3,704 expected total). Backend errors and remaining transient status/toast messages were not translated in this batch.
 - Current branch changes are committed; the newest run is not yet available in the Actions results checked this turn. No browser or actual OCR/retrieval acceptance, upstream merge or stable release is claimed.
+
+## 2026-12-09 — OAuth feedback and administrative presentation
+
+- Localized 28 additional credential summaries, validation messages, asynchronous OAuth feedback and fallback errors for Box, Gmail and Google Drive. Server-supplied error messages, credential fields and protocol values remain unchanged. New feedback uses the current i18next language; already-displayed transient status text changes at the next event.
+- Added six English/Persian keys and localized the API token dialog (loading, token label, delete accessibility, creation date) and task-executor chart (lag, pending, done/failed labels, Persian time digits and date tooltip). Token contents and numeric chart values are unchanged. Removed the task chart debug log.
+- Counted 3,738 authored Persian dictionary leaves directly from the branch. Latest CI available during this review remains run 48181783816 (85 tests and production build passed, two new calendar diagnostics subsequently fixed in source); new commits require verification.
+- Reviewed public GitHub discussions: fork PR #1 has no comments or reviews, upstream RAGFlow issue #8642 has no new reply, and MyIP PR #593 was merged with attribution and already acknowledged by the contributor. Direct account notification access is unavailable through the integration. No duplicate comment posted.
+- Browser, live OCR/RAG evaluation and stable release remain outstanding.
