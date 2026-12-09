@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 /*
  *  Copyright 2026 The InfiniFlow Authors. All Rights Reserved.
  *
@@ -351,6 +352,7 @@ const GmailTokenField = ({ value, onChange }: GmailTokenFieldProps) => {
     resetDialog(true);
   }, [resetDialog]);
 
+  const { t } = useTranslation();
   return (
     <div className="flex w-full flex-col gap-3">
       {(credentialSummary ||
@@ -361,17 +363,17 @@ const GmailTokenField = ({ value, onChange }: GmailTokenFieldProps) => {
           <div className="flex flex-wrap items-center gap-2">
             {hasVerifiedTokens ? (
               <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-emerald-700">
-                Verified
+                {t('setting.oauthUi.verified', "Verified")}
               </span>
             ) : null}
             {hasUploadedButUnverified ? (
               <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-amber-700">
-                Needs authorization
+                {t('setting.oauthUi.needsAuth', "Needs authorization")}
               </span>
             ) : null}
             {pendingCredentials && !hasVerifiedTokens ? (
               <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-blue-700">
-                Uploaded (pending)
+                {t('setting.oauthUi.pending', "Uploaded (pending)")}
               </span>
             ) : null}
           </div>
@@ -387,7 +389,7 @@ const GmailTokenField = ({ value, onChange }: GmailTokenFieldProps) => {
         accept={{ '*.json': [FileMimeType.Json] }}
         maxFileCount={1}
         showFolderTab={false}
-        description={'Upload your Gmail OAuth JSON file.'}
+        description={t('setting.oauthUi.gmailUpload', "Upload your Gmail OAuth JSON file.")}
       />
 
       <Dialog
@@ -404,16 +406,15 @@ const GmailTokenField = ({ value, onChange }: GmailTokenFieldProps) => {
           onEscapeKeyDown={(e) => e.preventDefault()}
         >
           <DialogHeader>
-            <DialogTitle>Complete Gmail verification</DialogTitle>
+            <DialogTitle>{t('setting.oauthUi.gmailTitle', "Complete Gmail verification")}</DialogTitle>
             <DialogDescription>
-              The uploaded client credentials do not contain a refresh token.
-              Run the verification flow once to mint reusable tokens.
+              {t('setting.oauthUi.refreshRequired', "The uploaded client credentials do not contain a refresh token. Run the verification flow once to mint reusable tokens.")}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4">
             <div className="space-y-1">
-              <label className="text-sm font-medium">Redirect URI</label>
+              <label className="text-sm font-medium">{t('setting.oauthUi.redirect', "Redirect URI")}</label>
               <Input
                 value={redirectUri}
                 placeholder="https://example.com/gmail/oauth/callback"
@@ -422,12 +423,10 @@ const GmailTokenField = ({ value, onChange }: GmailTokenFieldProps) => {
             </div>
             <div className="rounded-md border border-dashed border-muted-foreground/40 bg-muted/10 px-4 py-4 text-sm text-muted-foreground">
               <div className="text-sm font-semibold text-foreground">
-                Authorize in browser
+                {t('setting.oauthUi.authorizeBrowser', "Authorize in browser")}
               </div>
               <p className="mt-2">
-                We will open Google&apos;s consent page in a new window. Sign in
-                with the admin account, grant access, and return here. Your
-                credentials will update automatically.
+                {t('setting.oauthUi.googleConsent', "We will open Google's consent page in a new window. Sign in with the admin account, grant access, and return here. Your credentials will update automatically.")}
               </p>
               {webStatus !== 'idle' && (
                 <p
@@ -446,7 +445,7 @@ const GmailTokenField = ({ value, onChange }: GmailTokenFieldProps) => {
                   disabled={webAuthLoading}
                 >
                   {webAuthLoading && (
-                    <Loader2 className="mr-2 size-4 animate-spin" />
+                    <Loader2 className="me-2 size-4 animate-spin" />
                   )}
                   Authorize with Google
                 </Button>
@@ -456,7 +455,7 @@ const GmailTokenField = ({ value, onChange }: GmailTokenFieldProps) => {
                     onClick={handleManualWebCheck}
                     disabled={webStatus === 'success'}
                   >
-                    Refresh status
+                    {t('setting.oauthUi.refresh', "Refresh status")}
                   </Button>
                 ) : null}
               </div>
@@ -465,7 +464,7 @@ const GmailTokenField = ({ value, onChange }: GmailTokenFieldProps) => {
 
           <DialogFooter className="pt-2">
             <Button variant="ghost" onClick={handleCancel}>
-              Cancel
+              {t('common.cancel', 'Cancel')}
             </Button>
           </DialogFooter>
         </DialogContent>
