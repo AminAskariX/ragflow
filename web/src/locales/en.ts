@@ -1476,6 +1476,8 @@ This auto-tagging feature enhances retrieval by adding another layer of domain-s
     },
     setting: {
       oauthUi: {
+        submit: "Submit & Authorize",
+        authorizeGoogle: "Authorize with Google",
         authorized: "Authorized",
         configured: "Configured",
         boxTitle: "Configure Box OAuth credentials",

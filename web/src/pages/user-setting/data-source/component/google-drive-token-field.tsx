@@ -447,7 +447,7 @@ const GoogleDriveTokenField = ({
                   {webAuthLoading && (
                     <Loader2 className="me-2 size-4 animate-spin" />
                   )}
-                  Authorize with Google
+                  {t('setting.oauthUi.authorizeGoogle', "Authorize with Google")}
                 </Button>
                 {webFlowId ? (
                   <Button

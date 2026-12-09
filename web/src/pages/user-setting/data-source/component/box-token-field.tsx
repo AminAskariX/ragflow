@@ -456,7 +456,7 @@ const BoxTokenField = ({ value, onChange }: BoxTokenFieldProps) => {
               {submitLoading && (
                 <Loader2 className="me-2 size-4 animate-spin" />
               )}
-              Submit & Authorize
+              {t('setting.oauthUi.submit', "Submit & Authorize")}
             </Button>
           </DialogFooter>
         </DialogContent>
