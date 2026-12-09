@@ -110,7 +110,7 @@ const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
       return dateFormat;
     }, [picker, dateFormat, timeFormat, showTimeSelect, showTimeSelectOnly]);
 
-    const formatSelected = (date: Date) => persianPeriod && picker !== 'date' ? formatPersianPeriod(date, picker) : persian ? formatPersianDate(date).slice(0, showTimeSelect ? undefined : 10) : dayjs(date).format(displayFormat);
+    const formatSelected = (date: Date) => persianPeriod ? formatPersianPeriod(date, picker) : persian ? formatPersianDate(date).slice(0, showTimeSelect ? undefined : 10) : dayjs(date).format(displayFormat);
 
     const formattedValue = useMemo(() => {
       if (persianEditable) return inputValue;
@@ -159,7 +159,7 @@ const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
 
     const parsedPersianInput = useMemo(() => {
       if (!persianEditable || !inputValue.trim()) return undefined;
-      const date = persianPeriod && picker !== 'date' ? parsePersianPeriodInput(inputValue, picker) : showTimeSelect ? parsePersianDateTimeInput(inputValue) : parsePersianDateInput(inputValue);
+      const date = persianPeriod ? parsePersianPeriodInput(inputValue, picker) : showTimeSelect ? parsePersianDateTimeInput(inputValue) : parsePersianDateInput(inputValue);
       if (!date || date.getFullYear() < minYear || date.getFullYear() > maxYear) return undefined;
       return date;
     }, [persianEditable, inputValue, minYear, maxYear, showTimeSelect, persianPeriod, picker]);
