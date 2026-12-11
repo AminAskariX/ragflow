@@ -347,7 +347,7 @@ const FileLogsTable: FC<FileLogsTableProps> = ({
   const { t: tDatasetOverview } = useTranslate('datasetOverview');
   const [isLogSheetVisible, setIsLogSheetVisible] = useState(false);
   const [logInfo, setLogInfo] = useState<ILogInfo>();
-  const [logStartTime, setLogStartTime] = useState<IFileLogItem['process_begin_at'] | DocumentLog['process_begin_at']>();
+  const [logStartTime, setLogStartTime] = useState<IFileLogItem['process_begin_at']>();
   const [selectedLogID, setSelectedLogID] = useState<string>();
   const [tableContainer, setTableContainer] = useState<HTMLDivElement | null>(
     null,
