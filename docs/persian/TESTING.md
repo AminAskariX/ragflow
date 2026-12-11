@@ -44,3 +44,9 @@ Check Arabic/Persian yeh and kaf, Persian/Arabic/Latin digits, diacritics and ZW
 After `npm ci` in `web`, run `node --test scripts/audit-persian-ui.test.mjs` and `node scripts/audit-persian-ui.mjs > persian-ui-audit.json`. The report lists visible JSX literal candidates, DatePicker usage and raw date formatting calls with source positions. It is a heuristic review inventory, not proof of missing translations or complete coverage. CI uploads it as an artifact.
 
 Test typed `۲۳:۰۵:۰۹`, 12-hour AM/PM, invalid hours/minutes, disabled clock options, and numeric callbacks. Browser visual acceptance remains necessary.
+
+## Shared UI accessibility
+
+Review the localized navigation, dialog/sheet close controls, command menu, carousel/sidebar labels, transfer-list search, document/table checkbox labels and download document-type labels. Explicit consumer-provided accessible labels must take precedence. Test Persian and English, keyboard focus, and screen-reader labels. Do not mirror application-specific physical layout or carousel behavior solely because of an RTL locale.
+
+The 59 Tehran-timezone tests are a repeat of a subset of the main suite, not 59 additional unique cases. See run 48735918482 for the confirmed 85 main tests, 8 Python tests and regression report (64 upstream diagnostics, 60 candidate, zero added).
