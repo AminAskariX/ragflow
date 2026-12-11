@@ -14,6 +14,8 @@
  *  limitations under the License.
  */
 
+import { useTranslation } from 'react-i18next';
+
 import styles from './index.module.less';
 
 interface LoadingDotsProps {
@@ -21,8 +23,9 @@ interface LoadingDotsProps {
 }
 
 export function LoadingDots({ className }: LoadingDotsProps) {
+  const { t } = useTranslation();
   return (
-    <span className={className} aria-label="Loading">
+    <span className={className} aria-label={t('common.localizedUi.loading', "Loading")}>
       <span className={styles.dot} />
       <span className={styles.dot} />
       <span className={styles.dot} />

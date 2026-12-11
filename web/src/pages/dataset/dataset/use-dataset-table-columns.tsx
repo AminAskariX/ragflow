@@ -48,6 +48,7 @@ export function useDatasetTableColumns({
   const { t, i18n } = useTranslation('translation', {
     keyPrefix: 'knowledgeDetails',
   });
+  const { t: tRoot } = useTranslation();
   // const { dataSourceInfo } = useDataSourceInfo();
   const { navigateToChunkParsedResult } = useNavigatePage();
 
@@ -68,7 +69,7 @@ export function useDatasetTableColumns({
               onCheckedChange={(value) =>
                 table.toggleAllPageRowsSelected(!!value)
               }
-              aria-label="Select all"
+              aria-label={tRoot('common.localizedUi.selectAll', "Select all")}
               disabled={!canSelectAnyRow}
             />
           );
@@ -77,7 +78,7 @@ export function useDatasetTableColumns({
           <Checkbox
             checked={row.getIsSelected()}
             onCheckedChange={(value) => row.toggleSelected(!!value)}
-            aria-label="Select row"
+            aria-label={tRoot('common.localizedUi.selectRow', "Select row")}
             disabled={!row.getCanSelect()}
           />
         ),
@@ -288,6 +289,7 @@ export function useDatasetTableColumns({
     [
       t,
       i18n?.language,
+      tRoot,
       navigateToChunkParsedResult,
       showChangeParserModal,
       showRenameModal,

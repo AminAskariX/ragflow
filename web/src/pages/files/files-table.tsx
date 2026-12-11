@@ -90,6 +90,7 @@ export function FilesTable({
   const { t, i18n } = useTranslation('translation', {
     keyPrefix: 'fileManager',
   });
+  const { t: tRoot } = useTranslation();
   const navigateToOtherFolder = useNavigateToOtherFolder();
   const { navigateToSkills } = useNavigatePage();
   const {
@@ -138,14 +139,14 @@ export function FilesTable({
             (table.getIsSomePageRowsSelected() && 'indeterminate')
           }
           onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-          aria-label="Select all"
+          aria-label={tRoot('common.localizedUi.selectAll', "Select all")}
         />
       ),
       cell: ({ row }) => (
         <Checkbox
           checked={row.getIsSelected()}
           onCheckedChange={(value) => row.toggleSelected(!!value)}
-          aria-label="Select row"
+          aria-label={tRoot('common.localizedUi.selectRow', "Select row")}
           disabled={!row.getCanSelect()}
         />
       ),

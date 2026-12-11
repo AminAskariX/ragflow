@@ -115,7 +115,28 @@ export default {
       "selectTime": "انتخاب ساعت",
       "clockNow": "اکنون",
       "loadingData": "در حال بارگیری…",
-      "apiToken": "توکن"
+      "apiToken": "توکن",
+      "localizedUi": {
+        "breadcrumb": "مسیر پیمایش",
+        "more": "بیشتر",
+        "close": "بستن",
+        "commandMenu": "منوی فرمان",
+        "previousSlide": "اسلاید قبلی",
+        "nextSlide": "اسلاید بعدی",
+        "toggleSidebar": "باز و بسته کردن نوار کناری",
+        "loading": "در حال بارگیری",
+        "search": "جستجو",
+        "selectAll": "انتخاب همه",
+        "selectRow": "انتخاب ردیف",
+        "download": "دانلود",
+        "pdfDocument": "سند PDF",
+        "wordDocument": "سند Word",
+        "excelDocument": "سند Excel",
+        "textDocument": "سند متنی",
+        "markdownDocument": "سند Markdown",
+        "htmlDocument": "سند HTML",
+        "document": "سند"
+      }
     },
     "login": {
       "loginTitle": "ورود به حساب کاربری",

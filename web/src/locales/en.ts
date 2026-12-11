@@ -1,6 +1,27 @@
 export default {
   translation: {
     common: {
+      localizedUi: {
+        breadcrumb: "breadcrumb",
+        more: "More",
+        close: "Close",
+        commandMenu: "Command menu",
+        previousSlide: "Previous slide",
+        nextSlide: "Next slide",
+        toggleSidebar: "Toggle Sidebar",
+        loading: "Loading",
+        search: "Search",
+        selectAll: "Select all",
+        selectRow: "Select row",
+        download: "Download",
+        pdfDocument: "PDF Document",
+        wordDocument: "Word Document",
+        excelDocument: "Excel Document",
+        textDocument: "Text Document",
+        markdownDocument: "Markdown Document",
+        htmlDocument: "HTML Document",
+        document: "Document",
+      },
       loadingData: "Loading...",
       apiToken: "Token",
       clockNow: 'Now',

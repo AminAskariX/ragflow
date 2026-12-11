@@ -140,14 +140,14 @@ export const useMetadataColumns = ({
                   onCheckedChange={(value) =>
                     table.toggleAllPageRowsSelected(!!value)
                   }
-                  aria-label="Select all"
+                  aria-label={t('common.localizedUi.selectAll', "Select all")}
                 />
               ),
               cell: ({ row }: { row: Row<IMetaDataTableData> }) => (
                 <Checkbox
                   checked={row.getIsSelected()}
                   onCheckedChange={(value) => row.toggleSelected(!!value)}
-                  aria-label="Select row"
+                  aria-label={t('common.localizedUi.selectRow', "Select row")}
                 />
               ),
               enableSorting: false,

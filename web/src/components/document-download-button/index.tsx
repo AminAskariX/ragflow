@@ -14,6 +14,8 @@
  *  limitations under the License.
  */
 
+import { useTranslation } from 'react-i18next';
+
 import { Button } from '@/components/ui/button';
 import { IDocumentDownloadInfo } from '@/interfaces/database/chat';
 import { downloadAgentFile } from '@/services/file-manager-service';
@@ -32,6 +34,7 @@ export function DocumentDownloadButton({
   downloadInfo,
   className,
 }: DocumentDownloadButtonProps) {
+  const { t } = useTranslation();
   const handleDownload = useCallback(async () => {
     try {
       const ext =
@@ -50,30 +53,30 @@ export function DocumentDownloadButton({
   }, [downloadInfo]);
 
   const getDocumentType = () => {
-    if (downloadInfo.mime_type === 'application/pdf') return 'PDF Document';
+    if (downloadInfo.mime_type === 'application/pdf') return t('common.localizedUi.pdfDocument', "PDF Document");
     if (
       downloadInfo.mime_type ===
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
     )
-      return 'Word Document';
+      return t('common.localizedUi.wordDocument', "Word Document");
     if (
       downloadInfo.mime_type ===
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
     )
-      return 'Excel Document';
-    if (downloadInfo.mime_type === 'text/plain') return 'Text Document';
-    if (downloadInfo.mime_type === 'text/markdown') return 'Markdown Document';
-    if (downloadInfo.mime_type === 'text/html') return 'HTML Document';
+      return t('common.localizedUi.excelDocument', "Excel Document");
+    if (downloadInfo.mime_type === 'text/plain') return t('common.localizedUi.textDocument', "Text Document");
+    if (downloadInfo.mime_type === 'text/markdown') return t('common.localizedUi.markdownDocument', "Markdown Document");
+    if (downloadInfo.mime_type === 'text/html') return t('common.localizedUi.htmlDocument', "HTML Document");
 
     const ext = downloadInfo.filename.split('.').pop()?.toUpperCase();
-    if (ext === 'PDF') return 'PDF Document';
-    if (ext === 'DOCX') return 'Word Document';
-    if (ext === 'XLSX') return 'Excel Document';
-    if (ext === 'TXT') return 'Text Document';
-    if (ext === 'MD') return 'Markdown Document';
-    if (ext === 'HTML' || ext === 'HTM') return 'HTML Document';
+    if (ext === 'PDF') return t('common.localizedUi.pdfDocument', "PDF Document");
+    if (ext === 'DOCX') return t('common.localizedUi.wordDocument', "Word Document");
+    if (ext === 'XLSX') return t('common.localizedUi.excelDocument', "Excel Document");
+    if (ext === 'TXT') return t('common.localizedUi.textDocument', "Text Document");
+    if (ext === 'MD') return t('common.localizedUi.markdownDocument', "Markdown Document");
+    if (ext === 'HTML' || ext === 'HTM') return t('common.localizedUi.htmlDocument', "HTML Document");
 
-    return 'Document';
+    return t('common.localizedUi.document', "Document");
   };
 
   return (
@@ -97,7 +100,7 @@ export function DocumentDownloadButton({
         className="flex items-center gap-2"
       >
         <Download className="w-4 h-4" />
-        Download
+        {t('common.localizedUi.download', "Download")}
       </Button>
     </div>
   );
