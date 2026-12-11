@@ -8,6 +8,9 @@ on:
     paths: ['web/**', 'docs/persian/benchmark/**', '.github/workflows/persian-localization.yml']
 permissions:
   contents: read
+concurrency:
+  group: persian-localization-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
 jobs:
   locale:
     runs-on: ubuntu-latest
@@ -54,8 +57,24 @@ jobs:
           path: web/persian-ui-audit.json
       - name: Run date, Persian presentation, connector, RTL and filter tests
         run: npx --no-install jest --runInBand --no-cache src/utils/__tests__/date.test.ts src/utils/__tests__/persian-locale.test.ts src/pages/user-setting/data-source/log-summary.test.tsx src/components/ui/persian-direction.test.tsx src/components/ui/persian-date-picker.test.tsx src/components/list-filter-bar/__tests__/filter-popover.test.tsx
-      - name: Type check
-        run: npm run type-check
+      - name: Type check (strict, retain diagnostics)
+        shell: bash
+        run: |
+          set +e
+          npm run type-check -- --pretty false > ../fork-typecheck.log 2>&1
+          status=$?
+          cat ../fork-typecheck.log
+          printf '%s\n' "$status" > ../fork-typecheck.status
+          exit "$status"
+      - name: Preserve fork diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fork-typecheck
+          path: |
+            fork-typecheck.log
+            fork-typecheck.status
+          if-no-files-found: error
       - name: Build production web frontend
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run build
@@ -81,12 +100,47 @@ jobs:
         working-directory: web
         shell: bash
         run: |
-          set -o pipefail
-          npm run type-check 2>&1 | tee ../upstream-typecheck.log
+          set +e
+          npm run type-check -- --pretty false > ../upstream-typecheck.log 2>&1
+          status=$?
+          cat ../upstream-typecheck.log
+          printf '%s\n' "$status" > ../upstream-typecheck.status
+          exit "$status"
       - name: Preserve baseline diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: upstream-typecheck
-          path: upstream-typecheck.log
-          if-no-files-found: ignore
+          path: |
+            upstream-typecheck.log
+            upstream-typecheck.status
+          if-no-files-found: error
+
+  type-regression:
+    if: ${{ always() && !cancelled() && github.repository == 'AminAskariX/ragflow' }}
+    needs: [web-build, upstream-type-baseline]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: upstream-typecheck
+          path: diagnostics/upstream
+      - uses: actions/download-artifact@v4
+        with:
+          name: fork-typecheck
+          path: diagnostics/fork
+      - run: node --test web/scripts/compare-typecheck.test.mjs
+      - name: Fail on new TypeScript diagnostics
+        run: |
+          set -o pipefail
+          node web/scripts/compare-typecheck.mjs diagnostics/upstream/upstream-typecheck.log diagnostics/upstream/upstream-typecheck.status diagnostics/fork/fork-typecheck.log diagnostics/fork/fork-typecheck.status | tee type-regression.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: type-regression
+          path: type-regression.json
+          if-no-files-found: warn
