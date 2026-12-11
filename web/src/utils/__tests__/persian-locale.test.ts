@@ -1,5 +1,5 @@
 import { formatLocalizedDate, formatDate, formatStandardDate, formatIsoDateTime } from '../date';
-import { formatPersianDate, isPersianLocale, normalizePersianDigits, parsePersianDateInput, parsePersianDateTimeInput, normalizePersianSearch, parsePersianPeriodInput, formatPersianPeriod, parseClockInput, toPersianDigits } from '../persian-locale';
+import { formatPersianDate, isPersianLocale, normalizePersianDigits, parsePersianDateInput, parsePersianDateTimeInput, normalizePersianSearch, matchesPersianSearch, parsePersianPeriodInput, formatPersianPeriod, parseClockInput, toPersianDigits } from '../persian-locale';
 
 describe('Persian localization presentation', () => {
   const instant = new Date('2024-03-19T20:30:00Z');
@@ -116,4 +116,18 @@ describe('localized clock input', () => {
   });
   test.each(['24:00', '11:60', '11:00 PM'])('rejects invalid 24-hour time %s', value => expect(parseClockInput(value, false, false)).toBeUndefined());
   test('keeps clock separators when converting digits', () => expect(toPersianDigits('12:05')).toBe('۱۲:۰۵'));
+});
+
+describe('Scoped Persian search', () => {
+  test('preserves ordinary English whitespace matching', () => {
+    expect(matchesPersianSearch('foo bar', 'foobar')).toBe(false);
+    expect(matchesPersianSearch('Foo Bar', 'FOO B')).toBe(true);
+  });
+  test('matches Persian variants without changing original text', () => {
+    expect(matchesPersianSearch('كتاب‌خانه ۱۲', 'کتابخانه 12')).toBe(true);
+    expect(matchesPersianSearch('ID-۱۲۳', 'id-123')).toBe(true);
+  });
+  test('rejects a normalized empty search', () => {
+    expect(matchesPersianSearch('کتاب', '\u200c')).toBe(false);
+  });
 });

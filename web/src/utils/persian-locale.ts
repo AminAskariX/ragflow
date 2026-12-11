@@ -129,3 +129,12 @@ export function parseClockInput(value: string, seconds: boolean, twelveHour: boo
   } else if (hour > 23 || marker) return undefined;
   return { hour, minute, second };
 }
+
+/** Preserve ordinary case-insensitive search; apply Persian normalization only
+ * when the query or candidate contains Arabic-script text or digits. */
+export function matchesPersianSearch(value: string, query: string): boolean {
+  if (value.toLowerCase().includes(query.toLowerCase())) return true;
+  if (!/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/u.test(value + query)) return false;
+  const normalized = normalizePersianSearch(query);
+  return !!normalized && normalizePersianSearch(value).includes(normalized);
+}

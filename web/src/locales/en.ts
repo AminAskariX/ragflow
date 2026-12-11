@@ -2,6 +2,10 @@ export default {
   translation: {
     common: {
       localizedUi: {
+        moveToSelected: "Move to selected",
+        moveToAvailable: "Move to available",
+        pageNotFound: "Page not found, please enter a correct address.",
+        returnToBusiness: "Business",
         breadcrumb: "breadcrumb",
         more: "More",
         close: "Close",

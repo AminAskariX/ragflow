@@ -36,7 +36,7 @@ import { Input, SearchInput } from '@/components/ui/input';
 
 import { Form, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { t } from 'i18next';
-import { normalizePersianSearch } from '@/utils/persian-locale';
+import { matchesPersianSearch } from '@/utils/persian-locale';
 import { cloneDeep } from 'lodash';
 import { FilterField } from './filter-field';
 import {
@@ -88,10 +88,7 @@ const filterNestedList = (
 ): FilterType[] => {
   if (!searchTerm) return list;
 
-  const term = searchTerm.toLowerCase();
-  const normalizedTerm = normalizePersianSearch(searchTerm);
-  const matches = (value: string) => value.toLowerCase().includes(term) ||
-    (!!normalizedTerm && normalizePersianSearch(value).includes(normalizedTerm));
+  const matches = (value: string) => matchesPersianSearch(value, searchTerm);
 
   return list.reduce<FilterType[]>((acc, item) => {
     const selfMatch =

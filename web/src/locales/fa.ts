@@ -135,7 +135,11 @@ export default {
         "textDocument": "سند متنی",
         "markdownDocument": "سند Markdown",
         "htmlDocument": "سند HTML",
-        "document": "سند"
+        "document": "سند",
+        "moveToSelected": "انتقال به موارد انتخاب‌شده",
+        "moveToAvailable": "انتقال به موارد موجود",
+        "pageNotFound": "صفحه یافت نشد؛ نشانی صحیح را وارد کنید.",
+        "returnToBusiness": "بازگشت به بخش اصلی"
       }
     },
     "login": {
