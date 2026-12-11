@@ -139,7 +139,8 @@ export default {
         "moveToSelected": "انتقال به موارد انتخاب‌شده",
         "moveToAvailable": "انتقال به موارد موجود",
         "pageNotFound": "صفحه یافت نشد؛ نشانی صحیح را وارد کنید.",
-        "returnToBusiness": "بازگشت به بخش اصلی"
+        "returnToBusiness": "بازگشت به بخش اصلی",
+        "selectTags": "برچسب‌ها را انتخاب کنید…"
       }
     },
     "login": {

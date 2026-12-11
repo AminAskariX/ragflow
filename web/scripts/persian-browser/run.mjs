@@ -16,6 +16,7 @@ let ws;
 let command;
 let viteLog = '';
 let chromeLog = '';
+const browserEvents = [];
 const start = (file, args, append) => {
   const child = spawn(file, args, { stdio: ['ignore', 'pipe', 'pipe'] });
   child.stdout.on('data', chunk => append(chunk.toString()));
@@ -39,10 +40,10 @@ try {
     try { execFileSync('which', [name], { stdio: 'ignore' }); return true; } catch { return false; }
   });
   assert.ok(chrome, 'A Chromium-family browser is required');
-  start(process.execPath, ['node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', '9223', '--strictPort'], x => { viteLog += x; });
+  start(process.execPath, ['node_modules/vite/bin/vite.js', '--config', 'scripts/persian-browser/vite.config.mjs', '--host', '127.0.0.1', '--port', '9223', '--strictPort'], x => { viteLog += x; });
   await waitFor('Vite smoke page', async () => {
     const response = await fetch(url);
-    return response.ok;
+    return response.ok && (await response.text()).includes('Persian browser smoke fixture');
   });
   start(chrome, ['--headless=new', '--no-sandbox', '--disable-dev-shm-usage', '--disable-background-networking', '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=0', '--user-data-dir=' + profile, 'about:blank'], x => { chromeLog += x; });
   const port = await waitFor('DevTools port', async () => (await readFile(join(profile, 'DevToolsActivePort'), 'utf8')).split('\n')[0]);
@@ -57,6 +58,7 @@ try {
   const pending = new Map();
   ws.addEventListener('message', event => {
     const response = JSON.parse(event.data);
+    if (['Runtime.exceptionThrown', 'Log.entryAdded'].includes(response.method)) browserEvents.push(response);
     const item = pending.get(response.id);
     if (!item) return;
     clearTimeout(item.timer);
@@ -82,6 +84,8 @@ try {
   };
 
   await command('Page.enable');
+  await command('Runtime.enable');
+  await command('Log.enable');
   await command('Emulation.setTimezoneOverride', { timezoneId: 'Asia/Tehran' });
   await command('Page.navigate', { url });
   await wait('Persian fixture', "document.querySelector('#smoke-date')?.value === '۱۴۰۳/۱۲/۳۰ ۱۳:۳۰:۴۵' && document.documentElement.lang === 'fa'");
@@ -133,6 +137,7 @@ try {
   await writeFile(join(output, 'report.json'), JSON.stringify({ checks: report }, null, 2));
   await writeFile(join(output, 'vite.log'), viteLog);
   await writeFile(join(output, 'chromium.log'), chromeLog);
+  await writeFile(join(output, 'browser-events.json'), JSON.stringify(browserEvents, null, 2));
   ws?.close();
   for (const child of children) child.kill('SIGTERM');
   await sleep(500);

@@ -2,6 +2,7 @@ export default {
   translation: {
     common: {
       localizedUi: {
+        selectTags: 'Select tags...',
         moveToSelected: "Move to selected",
         moveToAvailable: "Move to available",
         pageNotFound: "Page not found, please enter a correct address.",

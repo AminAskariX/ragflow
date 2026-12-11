@@ -1,6 +1,7 @@
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { formatDate, formatPureDate } from '@/utils/date';
+import { matchesPersianSearch } from '@/utils/persian-locale';
 import { isEmpty } from 'lodash';
 import { ChevronDown, X } from 'lucide-react';
 import * as React from 'react';
@@ -68,6 +69,7 @@ const SingleSelectDisplay: React.FC<{
   onEdit: (editText: string) => void;
   onRemove: () => void;
 }> = ({ value, options, type, onEdit, onRemove }) => {
+  const { t } = useTranslation();
   const selectedOption = options.find((opt) =>
     type === 'number'
       ? Number(opt.value) === Number(value)
@@ -105,7 +107,8 @@ const SingleSelectDisplay: React.FC<{
       </div>
       <button
         type="button"
-        className="ml-2 flex-[0_0_24px] text-text-secondary hover:text-text-primary focus:outline-none"
+        aria-label={t('common.delete', 'Delete')}
+        className="ms-2 flex-[0_0_24px] text-text-secondary hover:text-text-primary focus:outline-none"
         onClick={(e) => {
           e.stopPropagation();
           onRemove();
@@ -123,7 +126,7 @@ const InputSelect = React.forwardRef<HTMLInputElement, InputSelectProps>(
       options = [],
       value = [],
       onChange,
-      placeholder = 'Select tags...',
+      placeholder,
       className,
       style,
       multi = false,
@@ -380,9 +383,7 @@ const InputSelect = React.forwardRef<HTMLInputElement, InputSelectProps>(
     const filteredOptions = availableOptions.filter(
       (option) =>
         !inputValue ||
-        getNodeText(option.label)
-          .toLowerCase()
-          .includes(inputValue.toString().toLowerCase()),
+        matchesPersianSearch(getNodeText(option.label), inputValue),
     );
 
     // If there are no matching options but there is an input value, create a new option with the input value
@@ -410,7 +411,13 @@ const InputSelect = React.forwardRef<HTMLInputElement, InputSelectProps>(
       } else {
         isAlreadySelected = (normalizedValue as string[]).includes(inputValue);
       }
+      const validInput = type === 'number'
+        ? Number.isFinite(Number(inputValue))
+        : type === 'date' || type === 'datetime'
+          ? Number.isFinite(new Date(inputValue).getTime())
+          : true;
       return (
+        validInput &&
         !hasLabelMatch &&
         !isAlreadySelected &&
         inputValue.toString().trim() !== ''
@@ -448,12 +455,13 @@ const InputSelect = React.forwardRef<HTMLInputElement, InputSelectProps>(
               return (
                 <div
                   key={`${tagValue}-${index}`}
-                  className="flex items-center bg-bg-card text-text-primary rounded px-2 py-1 text-xs mr-1 mb-1 border border-border-card truncate"
+                  className="flex items-center bg-bg-card text-text-primary rounded px-2 py-1 text-xs me-1 mb-1 border border-border-card truncate"
                 >
                   <div className="flex-1  truncate">{option.label}</div>
                   <button
                     type="button"
-                    className="ml-1 text-text-secondary hover:text-text-primary focus:outline-none"
+                    aria-label={t('common.delete', 'Delete')}
+                    className="ms-1 text-text-secondary hover:text-text-primary focus:outline-none"
                     onClick={(e) => {
                       e.stopPropagation();
                       handleRemoveTag(tagValue);
@@ -516,7 +524,7 @@ const InputSelect = React.forwardRef<HTMLInputElement, InputSelectProps>(
                     ? normalizedValue.length === 0
                     : isEmpty(normalizedValue[0])
                 )
-                  ? placeholder
+                  ? (placeholder ?? t('common.localizedUi.selectTags', 'Select tags...'))
                   : ''
               }
               className="flex-grow min-w-[50px] border-none px-1 py-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 h-auto "

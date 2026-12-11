@@ -499,7 +499,8 @@ const DatePicker = forwardRef<HTMLInputElement, DatePickerProps>(
                 readOnly={!allowInput}
                 placeholder={placeholder ?? (persianEditable ? (persianPeriod ? (picker === 'year' ? '۱۴۰۴' : '۱۴۰۴/۰۱') : showTimeSelect ? '۱۴۰۴/۰۱/۰۱ ۱۲:۰۰:۰۰' : '۱۴۰۴/۰۱/۰۱') : undefined)}
                 className={cn(
-                  'bg-bg-card hover:text-text-primary border-border-button w-full justify-between px-3 font-normal outline-offset-0 outline-none focus-visible:outline-[3px]',
+                  'bg-bg-card hover:text-text-primary border-border-button w-full justify-between pl-3 pr-10 font-normal outline-offset-0 outline-none focus-visible:outline-[3px]',
+                  isPersianLocale(i18n?.language) && 'pl-10 pr-3',
                   allowInput ? 'cursor-text' : 'cursor-pointer',
                   persianEditable && 'aria-invalid:border-red-500',
                   className,
