@@ -85,6 +85,29 @@ jobs:
         env:
           NODE_OPTIONS: --max-old-space-size=6144
 
+  browser-smoke:
+    if: github.repository == 'AminAskariX/ragflow'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --no-audit --no-fund
+      - name: Run real Chromium component smoke fixture
+        run: node scripts/persian-browser/run.mjs
+      - name: Preserve screenshots and browser smoke logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: persian-browser-smoke
+          path: web/persian-browser-report
+          if-no-files-found: warn
+
   upstream-type-baseline:
     if: github.repository == 'AminAskariX/ragflow'
     runs-on: ubuntu-latest
