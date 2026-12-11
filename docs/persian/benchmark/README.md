@@ -27,3 +27,16 @@ The evaluator checks normalized phrase presence and expected citations. It canno
 **PERSIAN ROOTS. DIGITAL FUTURE.**
 
 ریشه‌های ایرانی، آینده دیجیتال.
+
+## Live source retrieval / بازیابی واقعی منابع
+
+Import and parse the four synthetic Markdown documents in a **dedicated** dataset. Copy their RAGFlow document IDs into a local JSON object mapping `01-delivery`, `02-returns`, `03-events`, `04-tech` to four distinct IDs. Set `RAGFLOW_API_KEY` in your environment (never commit it). The runner uses the documented POST /api/v1/retrieval endpoint and restricts every request to these document IDs. It does not create, edit or delete datasets.
+
+```sh
+python -m unittest -v
+python run_retrieval.py --base-url http://127.0.0.1:9380 --dataset-id YOUR_TEST_DATASET --documents document-ids.json --model-note "parser and embedding model/version" --output retrieval-report.json
+```
+
+The report records recall@k, first relevant chunk reciprocal rank, and the proportion of answerable questions retrieving all expected documents. The two unanswerable questions are recorded but excluded from retrieval scores; generation abstention must be evaluated separately. No document text, API token, or raw document ID is written to the report. HTTPS is required for non-loopback hosts and redirects are refused. No live run is claimed until a configured RAGFlow instance is available.
+
+برای آزمون واقعی، چهار سند نمونه را در مجموعه داده آزمایشی مستقل بارگذاری و پردازش کنید، شناسه‌ها را در فایل محلی ثبت کنید و فرمان بالا را با کلید API در متغیر محیطی اجرا کنید. گزارش، کیفیت بازیابی منابع را می‌سنجد؛ نه صحت پاسخ تولیدشده یا OCR. برای بررسی OCR، همین آزمون را روی نسخه اسکن‌شده جداگانه تکرار کنید و استخراج متن را نیز مستقل ارزیابی کنید.
