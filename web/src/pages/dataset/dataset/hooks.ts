@@ -2,12 +2,13 @@ import { useSetModalState } from '@/hooks/common-hooks';
 import { useFetchDocumentsByIds } from '@/hooks/use-document-request';
 import { IDocumentInfo } from '@/interfaces/database/document';
 import { useGetKnowledgeSearchParams } from '@/hooks/route-hook';
-import { formatDate, formatSecondsToHumanReadable } from '@/utils/date';
+import { formatLocalizedDate, formatSecondsToHumanReadable } from '@/utils/date';
 import { formatBytes } from '@/utils/file-util';
 import { useQuery } from '@tanstack/react-query';
 import { RunningStatus } from '@/constants/knowledge';
 import { useCallback, useMemo, useState } from 'react';
 import { useParams } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { listDataPipelineLogDocument } from '@/services/knowledge-service';
 import { ILogInfo } from '../process-log-modal';
 import { getDocumentProgressMessage, getDocumentRunningStatus } from './utils';
@@ -22,6 +23,7 @@ export const DocumentLogKeys = {
 };
 
 export const useShowLog = (documents: IDocumentInfo[]) => {
+  const { i18n } = useTranslation();
   const { showModal, hideModal, visible } = useSetModalState();
   const [record, setRecord] = useState<IDocumentInfo>();
   const { id: routeId } = useParams();
@@ -121,9 +123,9 @@ export const useShowLog = (documents: IDocumentInfo[]) => {
         fileType: source?.suffix,
         uploadedBy: source?.nickname,
         fileName: source?.name,
-        uploadDate: formatDate(source.create_date),
+        uploadDate: formatLocalizedDate(source.create_date, i18n?.language),
         fileSize: formatBytes(source.size || 0),
-        processBeginAt: formatDate(source.process_begin_at),
+        processBeginAt: formatLocalizedDate(source.process_begin_at, i18n?.language),
         chunkNumber: source.chunk_count,
         duration: formatSecondsToHumanReadable(source.process_duration || 0),
         status: getDocumentRunningStatus(source),
@@ -139,6 +141,7 @@ export const useShowLog = (documents: IDocumentInfo[]) => {
     return log;
   }, [
     sourceDoc,
+    i18n?.language,
     selectedLog,
     latestEvent,
     messages,
