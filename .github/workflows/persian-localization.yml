@@ -57,6 +57,10 @@ jobs:
           path: web/persian-ui-audit.json
       - name: Run date, Persian presentation, connector, RTL and filter tests
         run: npx --no-install jest --runInBand --no-cache src/utils/__tests__/date.test.ts src/utils/__tests__/persian-locale.test.ts src/pages/user-setting/data-source/log-summary.test.tsx src/components/ui/persian-direction.test.tsx src/components/ui/persian-date-picker.test.tsx src/components/list-filter-bar/__tests__/filter-popover.test.tsx
+      - name: Check Persian dates in Tehran timezone
+        env:
+          TZ: Asia/Tehran
+        run: npx --no-install jest --runInBand --no-cache src/utils/__tests__/persian-locale.test.ts src/components/ui/persian-date-picker.test.tsx
       - name: Type check (strict, retain diagnostics)
         shell: bash
         run: |
