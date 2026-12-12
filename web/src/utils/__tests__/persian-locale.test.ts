@@ -1,5 +1,5 @@
 import { formatLocalizedDate, formatDate, formatStandardDate, formatIsoDateTime } from '../date';
-import { formatPersianDate, isPersianLocale, normalizePersianDigits, parsePersianDateInput, parsePersianDateTimeInput, normalizePersianSearch, matchesPersianSearch, parsePersianPeriodInput, formatPersianPeriod, parseClockInput, toPersianDigits } from '../persian-locale';
+import { formatSkillRelativeTime, formatPersianDate, isPersianLocale, normalizePersianDigits, parsePersianDateInput, parsePersianDateTimeInput, normalizePersianSearch, matchesPersianSearch, parsePersianPeriodInput, formatPersianPeriod, parseClockInput, toPersianDigits } from '../persian-locale';
 
 describe('Persian localization presentation', () => {
   const instant = new Date('2024-03-19T20:30:00Z');
@@ -129,5 +129,30 @@ describe('Scoped Persian search', () => {
   });
   test('rejects a normalized empty search', () => {
     expect(matchesPersianSearch('کتاب', '\u200c')).toBe(false);
+  });
+});
+
+describe('Localized skill relative timestamps', () => {
+  const now = 1760000000000;
+  const before = now - 5 * 60000;
+  test.each([before / 1000, before, before * 1000, before * 1000000])(
+    'accepts existing timestamp units: %s',
+    (timestamp) => {
+      expect(formatSkillRelativeTime(timestamp, 'fa-IR', now)).toBe('۵ دقیقه پیش');
+      expect(formatSkillRelativeTime(timestamp, 'en', now)).toBe('5m ago');
+    },
+  );
+  test('retains existing future timestamp presentation and handles invalid input', () => {
+    expect(formatSkillRelativeTime(now + 60000, 'fa', now)).toBe(
+      new Intl.RelativeTimeFormat('fa-IR-u-nu-arabext', { numeric: 'auto' }).format(0, 'second'),
+    );
+    expect(formatSkillRelativeTime(now + 60000, 'en', now)).toBe('just now');
+    expect(formatSkillRelativeTime(NaN, 'fa', now)).toBe('');
+    expect(formatSkillRelativeTime(0, 'fa', now)).toBe('');
+  });
+  test('keeps elapsed time boundaries and non-Persian presentation', () => {
+    expect(formatSkillRelativeTime(now - 3600000, 'en', now)).toBe('1h ago');
+    expect(formatSkillRelativeTime(now - 86400000, 'en', now)).toBe('1d ago');
+    expect(formatSkillRelativeTime(now - 30 * 86400000, 'en', now)).toBe('1mo ago');
   });
 });
