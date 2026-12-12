@@ -57,10 +57,11 @@ export function DatePickerWithRange({
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-auto max-w-[calc(100vw-2rem)] overflow-auto p-0" align="start">
+      <PopoverContent className="w-auto max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] overflow-auto p-0" align="start">
         {persian ? (
           <PersianCalendar
             persian
+            defaultMonth={selected?.from}
             mode="range"
             selected={selected}
             numberOfMonths={2}
