@@ -11,21 +11,24 @@ import {
 import { formatPersianDate, isPersianLocale } from '@/utils/persian-locale';
 import { format } from 'date-fns';
 import { CalendarIcon } from 'lucide-react';
-import { PropsRangeRequired } from 'react-day-picker';
+import type { ComponentProps } from 'react';
+import type { PropsRangeRequired } from 'react-day-picker';
 import { useTranslation } from 'react-i18next';
 
 type DatePickerWithRangeProps = Omit<PropsRangeRequired, 'mode'> & {
   calendarSystem?: 'auto' | 'gregorian';
+  locale?: ComponentProps<typeof Calendar>['locale'];
 };
 
 export function DatePickerWithRange({
   selected,
   calendarSystem = 'auto',
+  locale,
   ...props
 }: DatePickerWithRangeProps) {
   const { t, i18n } = useTranslation();
   // Explicit locale/calendar choices retain the existing Gregorian behavior.
-  const persian = calendarSystem === 'auto' && isPersianLocale(i18n?.language) && !props.locale;
+  const persian = calendarSystem === 'auto' && isPersianLocale(i18n?.language) && !locale;
   const displayDate = (date: Date) => persian
     ? formatPersianDate(date).slice(0, 10)
     : format(date, 'yyyy-MM-dd');
@@ -65,6 +68,7 @@ export function DatePickerWithRange({
           />
         ) : (
           <Calendar
+            locale={locale}
             mode="range"
             selected={selected}
             numberOfMonths={2}
