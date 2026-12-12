@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client';
 import { useTranslation } from 'react-i18next';
 import { changeLanguageAsync, initLanguage } from '@/locales/config';
 import { DatePicker } from '@/components/ui/date-picker';
+import { DatePickerWithRange } from '@/components/ui/range-picker';
+import type { DateRange } from 'react-day-picker';
+import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { InputSelect } from '@/components/ui/input-select';
 import { Calendar } from '@/components/originui/calendar';
 import { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbSeparator, BreadcrumbPage } from '@/components/ui/breadcrumb';
@@ -21,6 +24,7 @@ function Fixture() {
   const fa = isPersianLocale(i18n.language);
   const { setTheme } = useTheme();
   const [value, setValue] = useState<Date | undefined>(sample);
+  const [range, setRange] = useState<DateRange>({ from: sample });
   const [selection, setSelection] = useState<string>('');
   const [ambiguous, setAmbiguous] = useState<string>('');
   return (
@@ -38,6 +42,15 @@ function Fixture() {
         <DatePicker id="smoke-date" aria-label="Smoke date" allowInput showTimeSelect value={value} onChange={setValue} />
         <output id="raw-date">{formatStandardDate(value)}</output>
         <button id="blur-target" style={{ display: 'block' }}>OK</button>
+      </section>
+      <section id="range-fixture" style={{ marginTop: 16 }}>
+        <DatePickerWithRange required selected={range} onSelect={setRange} />
+        <output id="raw-range">{formatStandardDate(range.from)}|{formatStandardDate(range.to)}</output>
+      </section>
+      <section id="table-fixture" style={{ marginTop: 16 }}>
+        <Table><TableHeader><TableRow><TableHead>{t('common.name')}</TableHead><TableHead>{t('common.createdAt')}</TableHead></TableRow></TableHeader>
+          <TableBody><TableRow><TableCell>نمونه</TableCell><TableCell>2025-03-20</TableCell></TableRow></TableBody>
+        </Table>
       </section>
       <section id="calendar-fixture" style={{ marginTop: 16, maxWidth: '100%' }}><Calendar persian={fa} mode="single" month={sample} selected={sample} /></section>
       <section id="persian-input-select" style={{ marginTop: 16 }}>
