@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { useTranslation } from 'react-i18next';
 import { changeLanguageAsync, initLanguage } from '@/locales/config';
 import { DatePicker } from '@/components/ui/date-picker';
+import { InputSelect } from '@/components/ui/input-select';
 import { Calendar } from '@/components/originui/calendar';
 import { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbSeparator, BreadcrumbPage } from '@/components/ui/breadcrumb';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -20,6 +21,7 @@ function Fixture() {
   const fa = isPersianLocale(i18n.language);
   const { setTheme } = useTheme();
   const [value, setValue] = useState<Date | undefined>(sample);
+  const [selection, setSelection] = useState<string>('');
   return (
     <main id="smoke-fixture" className="bg-bg-base text-text-primary" style={{ maxWidth: 720, margin: '0 auto', padding: 16, boxSizing: 'border-box', height: '100%', overflowY: 'auto', fontFamily: 'var(--font-sans)' }}>
       <h1 id="font-sample" style={{ fontSize: 24, marginBottom: 16 }}>{fa ? 'رگ‌فلو — آزمون رابط فارسی' : 'RAGFlow browser fixture'}</h1>
@@ -37,6 +39,10 @@ function Fixture() {
         <button id="blur-target" style={{ display: 'block' }}>OK</button>
       </section>
       <section id="calendar-fixture" style={{ marginTop: 16, maxWidth: '100%' }}><Calendar persian={fa} mode="single" month={sample} selected={sample} /></section>
+      <section id="persian-input-select" style={{ marginTop: 16 }}>
+        <InputSelect value={selection} options={[{ value: 'catalog-42', label: 'کتاب فارسی' }]} onChange={(next) => { if (typeof next === 'string') setSelection(next); }} />
+        <output id="selected-option-id">{selection}</output>
+      </section>
       <input id="technical-input" type="email" defaultValue="developer@example.test" style={{ width: '100%', marginTop: 12 }} />
     </main>
   );
