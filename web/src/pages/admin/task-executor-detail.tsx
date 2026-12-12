@@ -17,7 +17,9 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { formatDate, formatTime } from '@/utils/date';
+import { formatLocalizedDate, formatTime } from '@/utils/date';
+import { useTranslation } from 'react-i18next';
+import { isPersianLocale, toPersianDigits } from '@/utils/persian-locale';
 import ServiceDetail from './service-detail';
 
 interface TaskExecutorDetailProps {
@@ -25,6 +27,7 @@ interface TaskExecutorDetailProps {
 }
 
 function CustomTooltip({ active, payload, ...restProps }: any) {
+  const { i18n } = useTranslation();
   if (active && payload && payload.length) {
     const item = payload.at(0)?.payload ?? {};
 
@@ -32,7 +35,7 @@ function CustomTooltip({ active, payload, ...restProps }: any) {
       <Card className="border bg-bg-base overflow-hidden shadow-xl">
         <CardHeader className="px-3 py-2 text-text-primary bg-bg-title">
           <CardTitle className="text-lg">
-            {formatDate(restProps.label)}
+            {formatLocalizedDate(restProps.label, i18n?.language)}
           </CardTitle>
         </CardHeader>
 
@@ -55,6 +58,8 @@ function CustomTooltip({ active, payload, ...restProps }: any) {
 }
 
 function CustomAxisTick({ x, y, payload }: any) {
+  const { i18n } = useTranslation();
+  const time = formatTime(payload.value);
   return (
     <g transform={`translate(${x},${y})`}>
       <text
@@ -65,13 +70,15 @@ function CustomAxisTick({ x, y, payload }: any) {
         textAnchor="start"
         fill="rgb(var(--text-secondary))"
       >
-        {formatTime(payload.value)}
+        {isPersianLocale(i18n?.language) ? toPersianDigits(time) : time}
       </text>
     </g>
   );
 }
 
 function TaskExecutorDetail({ content }: TaskExecutorDetailProps) {
+  const { t, i18n } = useTranslation();
+  const number = (value: number | undefined) => value == null ? '-' : isPersianLocale(i18n?.language) ? new Intl.NumberFormat('fa-IR').format(value) : value;
   if (!isPlainObject(content)) {
     return <ServiceDetail content={content} />;
   }
@@ -79,8 +86,6 @@ function TaskExecutorDetail({ content }: TaskExecutorDetailProps) {
   return (
     <section className="space-y-8">
       {Object.entries(content ?? {}).map(([name, data]) => {
-        console.log(data);
-
         const items = data.map((x) => ({
           ...x,
           now: dayjs(x.now).valueOf(),
@@ -93,9 +98,9 @@ function TaskExecutorDetail({ content }: TaskExecutorDetailProps) {
             <CardHeader className="text-text-primary">
               <CardTitle>{name}</CardTitle>
 
-              <div className="text-sm text-text-secondary space-x-4">
-                <span>Lag: {lastItem?.lag}</span>
-                <span>Pending: {lastItem?.pending}</span>
+              <div className="text-sm text-text-secondary flex gap-4">
+                <span>{t('admin.executorLag', 'Lag')}: {number(lastItem?.lag)}</span>
+                <span>{t('admin.executorPending', 'Pending')}: {number(lastItem?.pending)}</span>
               </div>
             </CardHeader>
 
@@ -141,6 +146,7 @@ function TaskExecutorDetail({ content }: TaskExecutorDetailProps) {
 
                   <Bar
                     dataKey="done"
+                    name={t('admin.executorDone', 'done')}
                     fill="rgb(var(--state-success))"
                     activeBar={
                       <Rectangle
@@ -152,6 +158,7 @@ function TaskExecutorDetail({ content }: TaskExecutorDetailProps) {
 
                   <Bar
                     dataKey="failed"
+                    name={t('admin.executorFailed', 'failed')}
                     fill="rgb(var(--state-error))"
                     activeBar={
                       <Rectangle

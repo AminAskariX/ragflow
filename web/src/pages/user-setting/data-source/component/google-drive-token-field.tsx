@@ -1,3 +1,5 @@
+import i18next from 'i18next';
+import { useTranslation } from 'react-i18next';
 /*
  *  Copyright 2026 The InfiniFlow Authors. All Rights Reserved.
  *
@@ -39,6 +41,8 @@ type GoogleDriveTokenFieldProps = {
   onChange: (value: any) => void;
 };
 
+const oauthMessage = (key: string, fallback: string) => i18next.t('setting.oauthUi.' + key, fallback);
+
 const credentialHasRefreshToken = (content: string) => {
   try {
     const parsed = JSON.parse(content);
@@ -53,12 +57,12 @@ const describeCredentials = (content?: string) => {
   try {
     const parsed = JSON.parse(content);
     if (parsed?.refresh_token) {
-      return 'Uploaded OAuth tokens with a refresh token.';
+      return oauthMessage('refreshToken', "Uploaded OAuth tokens with a refresh token.");
     }
     if (parsed?.installed || parsed?.web) {
-      return 'Client credentials detected. Complete verification to mint long-lived tokens.';
+      return oauthMessage('clientDetected', "Client credentials detected. Complete verification to mint long-lived tokens.");
     }
-    return 'Stored Google credential JSON.';
+    return oauthMessage('storedJson', "Stored Google credential JSON.");
   } catch {
     return '';
   }
@@ -113,6 +117,7 @@ const GoogleDriveTokenField = ({
   value,
   onChange,
 }: GoogleDriveTokenFieldProps) => {
+  const { t, i18n } = useTranslation();
   const [files, setFiles] = useState<File[]>([]);
   const [pendingCredentials, setPendingCredentials] = useState<string>('');
   const [redirectUri, setRedirectUri] = useState('');
@@ -155,7 +160,7 @@ const GoogleDriveTokenField = ({
     }
   }, [dialogOpen, value]);
 
-  const credentialSummary = useMemo(() => describeCredentials(value), [value]);
+  const credentialSummary = useMemo(() => describeCredentials(value), [value, i18n?.language]);
   const hasVerifiedTokens = useMemo(
     () => Boolean(value && credentialHasRefreshToken(value)),
     [value],
@@ -190,13 +195,13 @@ const GoogleDriveTokenField = ({
               : JSON.stringify(data.data.credentials);
           onChange(withRedirectUri(rawCredentials, redirectUri));
           setPendingCredentials('');
-          message.success('Google Drive credentials verified.');
+          message.success(oauthMessage('driveVerified', "Google Drive credentials verified."));
           resetDialog(false);
           return;
         }
         if (data.code === 106) {
           setWebStatus('waiting');
-          setWebStatusMessage('Authorization confirmed. Finalizing tokens...');
+          setWebStatusMessage(oauthMessage('finalizingTokens', "Authorization confirmed. Finalizing tokens..."));
           if (webPollTimerRef.current) {
             clearTimeout(webPollTimerRef.current);
           }
@@ -206,10 +211,10 @@ const GoogleDriveTokenField = ({
           );
           return;
         }
-        message.error(data.message || 'Authorization failed.');
+        message.error(data.message || oauthMessage('authFailed', "Authorization failed."));
         clearWebState();
       } catch {
-        message.error('Unable to retrieve authorization result.');
+        message.error(oauthMessage('resultFailed', "Unable to retrieve authorization result."));
         clearWebState();
       }
     },
@@ -231,11 +236,11 @@ const GoogleDriveTokenField = ({
 
       if (payload.status === 'success') {
         setWebStatus('waiting');
-        setWebStatusMessage('Authorization confirmed. Finalizing tokens...');
+        setWebStatusMessage(oauthMessage('finalizingTokens', "Authorization confirmed. Finalizing tokens..."));
         fetchWebResult(payload.flowId);
       } else {
         message.error(
-          payload.message || 'Authorization window reported an error.',
+          payload.message || oauthMessage('windowError', "Authorization window reported an error."),
         );
         clearWebState();
       }
@@ -261,7 +266,7 @@ const GoogleDriveTokenField = ({
           try {
             JSON.parse(text);
           } catch {
-            message.error('Invalid JSON file.');
+            message.error(oauthMessage('invalidJson', "Invalid JSON file."));
             setFiles([]);
             clearWebState();
             return;
@@ -273,17 +278,17 @@ const GoogleDriveTokenField = ({
           if (credentialHasRefreshToken(text)) {
             onChange(withRedirectUri(text, extractedRedirectUri));
             setPendingCredentials('');
-            message.success('OAuth credentials uploaded.');
+            message.success(oauthMessage('oauthUploaded', "OAuth credentials uploaded."));
             return;
           }
           setPendingCredentials(text);
           setDialogOpen(true);
           message.info(
-            'Client configuration uploaded. Verification is required to finish setup.',
+            oauthMessage('clientUploaded', "Client configuration uploaded. Verification is required to finish setup."),
           );
         })
         .catch(() => {
-          message.error('Unable to read the uploaded file.');
+          message.error(oauthMessage('readFailed', "Unable to read the uploaded file."));
           setFiles([]);
         });
     },
@@ -292,11 +297,11 @@ const GoogleDriveTokenField = ({
 
   const handleStartWebAuthorization = useCallback(async () => {
     if (!pendingCredentials) {
-      message.error('No Google credential file detected.');
+      message.error(oauthMessage('noCredential', "No Google credential file detected."));
       return;
     }
     if (!redirectUri.trim()) {
-      message.error('Please fill in Redirect URI.');
+      message.error(oauthMessage('redirectRequired', "Please fill in Redirect URI."));
       return;
     }
     const trimmedRedirectUri = redirectUri.trim();
@@ -316,7 +321,7 @@ const GoogleDriveTokenField = ({
         );
         if (!popup) {
           message.error(
-            'Popup was blocked. Please allow popups for this site.',
+            oauthMessage('popupBlocked', "Popup was blocked. Please allow popups for this site."),
           );
           return;
         }
@@ -324,12 +329,12 @@ const GoogleDriveTokenField = ({
         webFlowIdRef.current = flowId;
         setWebFlowId(flowId);
         setWebStatus('waiting');
-        setWebStatusMessage('Complete the Google consent in the popup window.');
+        setWebStatusMessage(oauthMessage('googlePopup', "Complete the Google consent in the popup window."));
       } else {
-        message.error(data.message || 'Failed to start browser authorization.');
+        message.error(data.message || oauthMessage('startFailed', "Failed to start browser authorization."));
       }
     } catch {
-      message.error('Failed to start browser authorization.');
+      message.error(oauthMessage('startFailed', "Failed to start browser authorization."));
     } finally {
       setWebAuthLoading(false);
     }
@@ -337,17 +342,17 @@ const GoogleDriveTokenField = ({
 
   const handleManualWebCheck = useCallback(() => {
     if (!webFlowId) {
-      message.info('Start browser authorization first.');
+      message.info(oauthMessage('startFirst', "Start browser authorization first."));
       return;
     }
     setWebStatus('waiting');
-    setWebStatusMessage('Checking authorization status...');
+    setWebStatusMessage(oauthMessage('checking', "Checking authorization status..."));
     fetchWebResult(webFlowId);
   }, [fetchWebResult, webFlowId]);
 
   const handleCancel = useCallback(() => {
     message.warning(
-      'Verification canceled. Upload the credential again to restart.',
+      oauthMessage('canceled', "Verification canceled. Upload the credential again to restart."),
     );
     resetDialog(true);
   }, [resetDialog]);
@@ -362,17 +367,17 @@ const GoogleDriveTokenField = ({
           <div className="flex flex-wrap items-center gap-2">
             {hasVerifiedTokens ? (
               <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-emerald-700">
-                Verified
+                {t('setting.oauthUi.verified', "Verified")}
               </span>
             ) : null}
             {hasUploadedButUnverified ? (
               <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-amber-700">
-                Needs authorization
+                {t('setting.oauthUi.needsAuth', "Needs authorization")}
               </span>
             ) : null}
             {pendingCredentials && !hasVerifiedTokens ? (
               <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-blue-700">
-                Uploaded (pending)
+                {t('setting.oauthUi.pending', "Uploaded (pending)")}
               </span>
             ) : null}
           </div>
@@ -388,7 +393,7 @@ const GoogleDriveTokenField = ({
         accept={{ '*.json': [FileMimeType.Json] }}
         maxFileCount={1}
         showFolderTab={false}
-        description="Upload your Google OAuth JSON file."
+        description={t('setting.oauthUi.googleUpload', "Upload your Google OAuth JSON file.")}
       />
 
       <Dialog
@@ -405,15 +410,14 @@ const GoogleDriveTokenField = ({
           onEscapeKeyDown={(e) => e.preventDefault()}
         >
           <DialogHeader>
-            <DialogTitle>Complete Google verification</DialogTitle>
+            <DialogTitle>{t('setting.oauthUi.googleTitle', "Complete Google verification")}</DialogTitle>
             <DialogDescription>
-              The uploaded client credentials do not contain a refresh token.
-              Run the verification flow once to mint reusable tokens.
+              {t('setting.oauthUi.refreshRequired', "The uploaded client credentials do not contain a refresh token. Run the verification flow once to mint reusable tokens.")}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-1">
-              <label className="text-sm font-medium">Redirect URI</label>
+              <label className="text-sm font-medium">{t('setting.oauthUi.redirect', "Redirect URI")}</label>
               <Input
                 value={redirectUri}
                 placeholder="https://example.com/google-drive/oauth/callback"
@@ -422,12 +426,10 @@ const GoogleDriveTokenField = ({
             </div>
             <div className="rounded-md border border-dashed border-muted-foreground/40 bg-muted/10 px-4 py-4 text-sm text-muted-foreground">
               <div className="text-sm font-semibold text-foreground">
-                Authorize in browser
+                {t('setting.oauthUi.authorizeBrowser', "Authorize in browser")}
               </div>
               <p className="mt-2">
-                We will open Google&apos;s consent page in a new window. Sign in
-                with the admin account, grant access, and return here. Your
-                credentials will update automatically.
+                {t('setting.oauthUi.googleConsent', "We will open Google's consent page in a new window. Sign in with the admin account, grant access, and return here. Your credentials will update automatically.")}
               </p>
               {webStatus !== 'idle' && (
                 <p
@@ -446,9 +448,9 @@ const GoogleDriveTokenField = ({
                   disabled={webAuthLoading}
                 >
                   {webAuthLoading && (
-                    <Loader2 className="mr-2 size-4 animate-spin" />
+                    <Loader2 className="me-2 size-4 animate-spin" />
                   )}
-                  Authorize with Google
+                  {t('setting.oauthUi.authorizeGoogle', "Authorize with Google")}
                 </Button>
                 {webFlowId ? (
                   <Button
@@ -456,7 +458,7 @@ const GoogleDriveTokenField = ({
                     onClick={handleManualWebCheck}
                     disabled={webStatus === 'success'}
                   >
-                    Refresh status
+                    {t('setting.oauthUi.refresh', "Refresh status")}
                   </Button>
                 ) : null}
               </div>
@@ -464,7 +466,7 @@ const GoogleDriveTokenField = ({
           </div>
           <DialogFooter className="pt-2">
             <Button variant="ghost" onClick={handleCancel}>
-              Cancel
+              {t('common.cancel', 'Cancel')}
             </Button>
           </DialogFooter>
         </DialogContent>

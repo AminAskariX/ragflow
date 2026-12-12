@@ -1,6 +1,7 @@
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { formatDate, formatPureDate } from '@/utils/date';
+import { matchesPersianSearch, normalizePersianSearch } from '@/utils/persian-locale';
 import { isEmpty } from 'lodash';
 import { ChevronDown, X } from 'lucide-react';
 import * as React from 'react';
@@ -36,6 +37,26 @@ export interface InputSelectOption {
   label: string | React.ReactNode;
 }
 
+/** Prefer exact labels. A normalized Persian match is safe only when unique. */
+function resolveInputLabel(options: InputSelectOption[], input: string) {
+  const unique = (matches: InputSelectOption[]) =>
+    [...new Map(matches.map((option) => [option.value, option])).values()];
+  const exact = unique(options.filter(
+    (option) => getNodeText(option.label).toLowerCase() === input.toLowerCase(),
+  ));
+  if (exact.length) return {
+    option: exact.length === 1 ? exact[0] : undefined,
+    ambiguous: exact.length > 1,
+  };
+  const key = normalizePersianSearch(input);
+  const matches = key ? unique(options.filter((option) => {
+    const label = getNodeText(option.label);
+    return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/u.test(label + input)
+      && normalizePersianSearch(label) === key;
+  })) : [];
+  return { option: matches.length === 1 ? matches[0] : undefined, ambiguous: matches.length > 1 };
+}
+
 /** Properties for the InputSelect component */
 export interface InputSelectProps {
   /** Options for the select component */
@@ -68,6 +89,7 @@ const SingleSelectDisplay: React.FC<{
   onEdit: (editText: string) => void;
   onRemove: () => void;
 }> = ({ value, options, type, onEdit, onRemove }) => {
+  const { t } = useTranslation();
   const selectedOption = options.find((opt) =>
     type === 'number'
       ? Number(opt.value) === Number(value)
@@ -105,7 +127,8 @@ const SingleSelectDisplay: React.FC<{
       </div>
       <button
         type="button"
-        className="ml-2 flex-[0_0_24px] text-text-secondary hover:text-text-primary focus:outline-none"
+        aria-label={t('common.delete', 'Delete')}
+        className="ms-2 flex-[0_0_24px] text-text-secondary hover:text-text-primary focus:outline-none"
         onClick={(e) => {
           e.stopPropagation();
           onRemove();
@@ -123,7 +146,7 @@ const InputSelect = React.forwardRef<HTMLInputElement, InputSelectProps>(
       options = [],
       value = [],
       onChange,
-      placeholder = 'Select tags...',
+      placeholder,
       className,
       style,
       multi = false,
@@ -136,6 +159,14 @@ const InputSelect = React.forwardRef<HTMLInputElement, InputSelectProps>(
     const [open, setOpen] = React.useState(false);
     const [isFocused, setIsFocused] = React.useState(false);
     const inputRef = React.useRef<HTMLInputElement>(null);
+    const blurTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+    const cancelBlur = () => {
+      if (blurTimer.current !== null) clearTimeout(blurTimer.current);
+      blurTimer.current = null;
+    };
+    React.useEffect(() => () => {
+      if (blurTimer.current !== null) clearTimeout(blurTimer.current);
+    }, []);
     const { t } = useTranslation();
 
     React.useImperativeHandle(ref, () => inputRef.current as HTMLInputElement, [
@@ -198,6 +229,7 @@ const InputSelect = React.forwardRef<HTMLInputElement, InputSelectProps>(
      * @param optionValue - The value of the tag to add
      */
     const handleAddTag = (optionValue: any) => {
+      cancelBlur();
       let newValue: any[];
 
       if (multi) {
@@ -207,7 +239,7 @@ const InputSelect = React.forwardRef<HTMLInputElement, InputSelectProps>(
             typeof optionValue === 'number' ? optionValue : Number(optionValue);
           if (
             !(normalizedValue as number[]).includes(numValue) &&
-            !isNaN(numValue)
+            Number.isFinite(numValue)
           ) {
             newValue = [...(normalizedValue as number[]), numValue];
             onChange?.(newValue as number[]);
@@ -216,6 +248,7 @@ const InputSelect = React.forwardRef<HTMLInputElement, InputSelectProps>(
           const dateValue =
             optionValue instanceof Date ? optionValue : new Date(optionValue);
           if (
+            Number.isFinite(dateValue.getTime()) &&
             !(normalizedValue as Date[]).some(
               (d) => d.getTime() === dateValue.getTime(),
             )
@@ -234,13 +267,13 @@ const InputSelect = React.forwardRef<HTMLInputElement, InputSelectProps>(
         if (type === 'number') {
           const numValue =
             typeof optionValue === 'number' ? optionValue : Number(optionValue);
-          if (!isNaN(numValue)) {
+          if (Number.isFinite(numValue)) {
             onChange?.(numValue);
           }
         } else if (type === 'date' || type === 'datetime') {
           const dateValue =
             optionValue instanceof Date ? optionValue : new Date(optionValue);
-          onChange?.(dateValue);
+          if (Number.isFinite(dateValue.getTime())) onChange?.(dateValue);
         } else {
           onChange?.(optionValue);
         }
@@ -265,12 +298,11 @@ const InputSelect = React.forwardRef<HTMLInputElement, InputSelectProps>(
       if (inputValue.trim() === '') return;
 
       // Match by label text first
-      const matchedOption = options.find(
-        (opt) =>
-          getNodeText(opt.label).toLowerCase() === inputValue.toLowerCase(),
-      );
-      if (matchedOption) {
-        handleAddTag(matchedOption.value);
+      const match = resolveInputLabel(options, inputValue);
+      // Do not create a new tag or silently choose an ID for ambiguous labels.
+      if (match.ambiguous) return;
+      if (match.option) {
+        handleAddTag(match.option.value);
         return;
       }
 
@@ -278,7 +310,7 @@ const InputSelect = React.forwardRef<HTMLInputElement, InputSelectProps>(
       let valueToAdd: any;
       if (type === 'number') {
         const numValue = Number(inputValue);
-        if (isNaN(numValue)) return;
+        if (!Number.isFinite(numValue)) return;
         valueToAdd = numValue;
       } else if (type === 'date' || type === 'datetime') {
         const dateValue = new Date(inputValue);
@@ -301,6 +333,7 @@ const InputSelect = React.forwardRef<HTMLInputElement, InputSelectProps>(
       }
     };
     const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+      if (e.nativeEvent.isComposing || e.keyCode === 229) return;
       if (
         e.key === 'Backspace' &&
         inputValue === '' &&
@@ -334,7 +367,10 @@ const InputSelect = React.forwardRef<HTMLInputElement, InputSelectProps>(
         e.preventDefault();
         commitInputValue();
       } else if (e.key === 'Escape') {
-        inputRef.current?.blur();
+        e.preventDefault();
+        e.stopPropagation();
+        cancelBlur();
+        setInputValue('');
         setOpen(false);
       } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         // Allow navigation in the dropdown
@@ -349,13 +385,16 @@ const InputSelect = React.forwardRef<HTMLInputElement, InputSelectProps>(
     };
 
     const handleInputFocus = () => {
+      cancelBlur();
       setOpen(true);
       setIsFocused(true);
     };
 
     const handleInputBlur = () => {
       // Delay closing to allow click on options to register
-      setTimeout(() => {
+      cancelBlur();
+      blurTimer.current = setTimeout(() => {
+        blurTimer.current = null;
         commitInputValue();
         setOpen(false);
         setIsFocused(false);
@@ -380,26 +419,21 @@ const InputSelect = React.forwardRef<HTMLInputElement, InputSelectProps>(
     const filteredOptions = availableOptions.filter(
       (option) =>
         !inputValue ||
-        getNodeText(option.label)
-          .toLowerCase()
-          .includes(inputValue.toString().toLowerCase()),
+        matchesPersianSearch(getNodeText(option.label), inputValue),
     );
 
     // If there are no matching options but there is an input value, create a new option with the input value
     const showInputAsOption = React.useMemo(() => {
       if (!inputValue) return false;
 
-      const hasLabelMatch = options.some(
-        (option) =>
-          getNodeText(option.label).toLowerCase() ===
-          inputValue.toString().toLowerCase(),
-      );
+      const labelMatch = resolveInputLabel(options, inputValue);
+      const hasLabelMatch = !!labelMatch.option || labelMatch.ambiguous;
 
       let isAlreadySelected = false;
       if (type === 'number') {
         const numValue = Number(inputValue);
         isAlreadySelected =
-          !isNaN(numValue) && (normalizedValue as number[]).includes(numValue);
+          Number.isFinite(numValue) && (normalizedValue as number[]).includes(numValue);
       } else if (type === 'date' || type === 'datetime') {
         const dateValue = new Date(inputValue);
         isAlreadySelected =
@@ -410,7 +444,13 @@ const InputSelect = React.forwardRef<HTMLInputElement, InputSelectProps>(
       } else {
         isAlreadySelected = (normalizedValue as string[]).includes(inputValue);
       }
+      const validInput = type === 'number'
+        ? Number.isFinite(Number(inputValue))
+        : type === 'date' || type === 'datetime'
+          ? Number.isFinite(new Date(inputValue).getTime())
+          : true;
       return (
+        validInput &&
         !hasLabelMatch &&
         !isAlreadySelected &&
         inputValue.toString().trim() !== ''
@@ -448,12 +488,13 @@ const InputSelect = React.forwardRef<HTMLInputElement, InputSelectProps>(
               return (
                 <div
                   key={`${tagValue}-${index}`}
-                  className="flex items-center bg-bg-card text-text-primary rounded px-2 py-1 text-xs mr-1 mb-1 border border-border-card truncate"
+                  className="flex items-center bg-bg-card text-text-primary rounded px-2 py-1 text-xs me-1 mb-1 border border-border-card truncate"
                 >
                   <div className="flex-1  truncate">{option.label}</div>
                   <button
                     type="button"
-                    className="ml-1 text-text-secondary hover:text-text-primary focus:outline-none"
+                    aria-label={t('common.delete', 'Delete')}
+                    className="ms-1 text-text-secondary hover:text-text-primary focus:outline-none"
                     onClick={(e) => {
                       e.stopPropagation();
                       handleRemoveTag(tagValue);
@@ -516,7 +557,7 @@ const InputSelect = React.forwardRef<HTMLInputElement, InputSelectProps>(
                     ? normalizedValue.length === 0
                     : isEmpty(normalizedValue[0])
                 )
-                  ? placeholder
+                  ? (placeholder ?? t('common.localizedUi.selectTags', 'Select tags...'))
                   : ''
               }
               className="flex-grow min-w-[50px] border-none px-1 py-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 h-auto "
@@ -556,7 +597,7 @@ const InputSelect = React.forwardRef<HTMLInputElement, InputSelectProps>(
                     let optionValue: any;
                     if (type === 'number') {
                       optionValue = Number(option.value);
-                      if (isNaN(optionValue)) return; // Skip invalid numbers
+                      if (!Number.isFinite(optionValue)) return; // Skip invalid numbers
                     } else if (type === 'date' || type === 'datetime') {
                       optionValue = new Date(option.value);
                       if (isNaN(optionValue.getTime())) return; // Skip invalid dates

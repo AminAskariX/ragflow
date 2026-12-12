@@ -14,7 +14,7 @@
  *  limitations under the License.
  */
 
-import { formatDate } from '@/utils/date';
+import { formatLocalizedDate } from '@/utils/date';
 import { formatBytes } from '@/utils/file-util';
 import { PropsWithChildren } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -36,9 +36,10 @@ export default function DocumentHeader({
   wrapperClassName,
 }: PropsWithChildren<Props>) {
   const sizeName = formatBytes(size);
-  const dateStr = formatDate(create_date);
 
-  const { t } = useTranslation();
+
+  const { t, i18n } = useTranslation();
+  const dateStr = formatLocalizedDate(create_date, i18n?.language);
 
   return (
     <header className={wrapperClassName}>

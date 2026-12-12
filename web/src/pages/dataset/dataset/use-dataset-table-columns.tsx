@@ -16,7 +16,7 @@ import {
 import { UseRowSelectionType } from '@/hooks/logic-hooks/use-row-selection';
 import { IDocumentInfo } from '@/interfaces/database/document';
 import { cn } from '@/lib/utils';
-import { formatDate } from '@/utils/date';
+import { formatLocalizedDate } from '@/utils/date';
 import { ColumnDef } from '@tanstack/table-core';
 import { ArrowUpDown } from 'lucide-react';
 import { useMemo } from 'react';
@@ -45,9 +45,10 @@ export function useDatasetTableColumns({
   setRowSelection,
 }: UseDatasetTableColumnsType) {
   const datasetEditButtonDisabled = useDatasetEditButtonDisabled();
-  const { t } = useTranslation('translation', {
+  const { t, i18n } = useTranslation('translation', {
     keyPrefix: 'knowledgeDetails',
   });
+  const { t: tRoot } = useTranslation();
   // const { dataSourceInfo } = useDataSourceInfo();
   const { navigateToChunkParsedResult } = useNavigatePage();
 
@@ -68,7 +69,7 @@ export function useDatasetTableColumns({
               onCheckedChange={(value) =>
                 table.toggleAllPageRowsSelected(!!value)
               }
-              aria-label="Select all"
+              aria-label={tRoot('common.localizedUi.selectAll', "Select all")}
               disabled={!canSelectAnyRow}
             />
           );
@@ -77,7 +78,7 @@ export function useDatasetTableColumns({
           <Checkbox
             checked={row.getIsSelected()}
             onCheckedChange={(value) => row.toggleSelected(!!value)}
-            aria-label="Select row"
+            aria-label={tRoot('common.localizedUi.selectRow', "Select row")}
             disabled={!row.getCanSelect()}
           />
         ),
@@ -161,9 +162,10 @@ export function useDatasetTableColumns({
         cell: ({ row }) => (
           <time
             className="lowercase"
+            dir="ltr"
             dateTime={new Date(row.getValue('create_time')).toISOString()}
           >
-            {formatDate(row.getValue('create_time'))}
+            {formatLocalizedDate(row.getValue('create_time'), i18n?.language)}
           </time>
         ),
       },
@@ -286,6 +288,8 @@ export function useDatasetTableColumns({
     ],
     [
       t,
+      i18n?.language,
+      tRoot,
       navigateToChunkParsedResult,
       showChangeParserModal,
       showRenameModal,

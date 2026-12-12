@@ -36,6 +36,7 @@ import { Input, SearchInput } from '@/components/ui/input';
 
 import { Form, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { t } from 'i18next';
+import { matchesPersianSearch } from '@/utils/persian-locale';
 import { cloneDeep } from 'lodash';
 import { FilterField } from './filter-field';
 import {
@@ -87,12 +88,11 @@ const filterNestedList = (
 ): FilterType[] => {
   if (!searchTerm) return list;
 
-  const term = searchTerm.toLowerCase();
+  const matches = (value: string) => matchesPersianSearch(value, searchTerm);
 
   return list.reduce<FilterType[]>((acc, item) => {
     const selfMatch =
-      item.label.toString().toLowerCase().includes(term) ||
-      item.id.toLowerCase().includes(term);
+      matches(item.label.toString()) || matches(item.id.toString());
 
     if (selfMatch) {
       // Parent matches itself - keep all original children

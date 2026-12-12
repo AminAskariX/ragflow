@@ -191,3 +191,25 @@ describe('FilterPopover', () => {
     expect(onChange.mock.calls[0][0].metadata).toEqual({ q: ['3'] });
   });
 });
+
+describe('Persian filter search', () => {
+  it('finds spelling and numeral variants but submits the original id', async () => {
+    const onChange = jest.fn();
+    const filters: FilterCollection[] = [{
+      field: 'type', label: 'Type', canSearch: true,
+      list: [
+        { id: 'كتاب-۱۲', label: 'كتاب‌خانه ۱۲', count: 1 },
+        { id: 'other', label: 'Other', count: 1 },
+      ],
+    }];
+    render(<FilterPopover value={{ type: [] }} filters={filters} onChange={onChange}><button>open</button></FilterPopover>);
+    fireEvent.click(screen.getByText('open'));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'کتابخانه 12' } });
+    expect(screen.getByText('كتاب‌خانه ۱۲')).toBeInTheDocument();
+    expect(screen.queryByText('Other')).not.toBeInTheDocument();
+    fireEvent.click(checkboxOf('كتاب‌خانه ۱۲'));
+    fireEvent.submit(document.querySelector('form')!);
+    await waitFor(() => expect(onChange).toHaveBeenCalled());
+    expect(onChange.mock.calls[0][0].type).toEqual(['كتاب-۱۲']);
+  });
+});

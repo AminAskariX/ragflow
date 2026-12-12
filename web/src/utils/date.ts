@@ -15,12 +15,20 @@
  */
 
 import dayjs, { type ConfigType } from 'dayjs';
+import { formatPersianDate, isPersianLocale } from './persian-locale';
 
 export function formatDate(date: ConfigType) {
   if (!date) {
     return '';
   }
   return dayjs(date).format('YYYY-MM-DD HH:mm:ss');
+}
+
+/** Localize display only; wire and filter date formats remain unchanged. */
+export function formatLocalizedDate(date: ConfigType, language?: string) {
+  if (!isPersianLocale(language)) return formatDate(date);
+  if (date === undefined || date === null || date === '') return '';
+  return formatPersianDate(dayjs(date).toDate());
 }
 
 export function formatTime(date: ConfigType) {

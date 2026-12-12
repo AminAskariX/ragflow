@@ -19,7 +19,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { McpSelectionGuard } from '@/ee/pages/user-setting/mcp/mcp-selection-guard';
 import { IMcpServer } from '@/interfaces/database/mcp';
-import { formatDate } from '@/utils/date';
+import { formatLocalizedDate } from '@/utils/date';
 import { isPlainObject } from 'lodash';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -43,7 +43,7 @@ export function McpCard({
   showPrivilegeModal,
   isSelectionMode,
 }: DatasetCardProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const toolLength = useMemo(() => {
     const tools = data.variables?.tools;
     if (isPlainObject(tools)) {
@@ -64,10 +64,11 @@ export function McpCard({
           <h3 className="text-base font-normal truncate flex-1 text-text-primary">
             {data.name}
           </h3>
-          <div className="space-x-4">
+          <div className="flex items-center gap-4">
             {isSelectionMode ? (
               <McpSelectionGuard mcp={data}>
                 <Checkbox
+                  aria-label={t('common.localizedUi.selectRow', 'Select row')}
                   checked={selectedList.includes(data.id)}
                   onCheckedChange={onCheckedChange}
                   onClick={(e) => {
@@ -90,7 +91,7 @@ export function McpCard({
               {toolLength} {t('mcp.cachedTools')}
             </div>
             <section className="flex items-center justify-between">
-              <p>{formatDate(data.update_date)}</p>
+              <p>{formatLocalizedDate(data.update_date, i18n?.language)}</p>
               <SharedBadge
                 userId={data?.user_id}
                 ownerNickname={data?.nickname}

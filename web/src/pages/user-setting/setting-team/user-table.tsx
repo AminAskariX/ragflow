@@ -34,7 +34,7 @@ import {
   useFetchTenantInfo,
   useListTenantUser,
 } from '@/hooks/use-user-setting-request';
-import { formatDate } from '@/utils/date';
+import { formatLocalizedDate } from '@/utils/date';
 import { upperFirst } from 'lodash';
 import { ArrowDown, ArrowUp, ArrowUpDown, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -57,7 +57,7 @@ const UserTable = ({ searchUser }: { searchUser: string }) => {
   //   const { handleDeleteTenantUser } = useHandleDeleteUser();
   const { deleteTenantUser } = useHandleDeleteUser();
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc' | null>(null);
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const sortedData = useMemo(() => {
     if (!data || data.length === 0) return data;
     let filtered = data;
@@ -152,7 +152,7 @@ const UserTable = ({ searchUser }: { searchUser: string }) => {
                   </div>
                 </TableCell>
                 <TableCell className="p-4">
-                  {formatDate(record.update_date)}
+                  {formatLocalizedDate(record.update_date, i18n?.language)}
                 </TableCell>
                 <TableCell className="p-4">
                   <SearchHighlight text={record.email} query={searchUser} />

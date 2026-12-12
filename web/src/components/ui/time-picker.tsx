@@ -1,4 +1,6 @@
 import { cn } from '@/lib/utils';
+import { useTranslation } from 'react-i18next';
+import { isPersianLocale, parseClockInput, toPersianDigits } from '@/utils/persian-locale';
 import { Clock } from 'lucide-react';
 import * as React from 'react';
 import { forwardRef } from 'react';
@@ -74,6 +76,8 @@ interface ScrollPickerProps {
 
 const ScrollPicker = React.memo<ScrollPickerProps>(
   ({ options, value, onChange, disabledOptions = [], className }) => {
+    const { i18n } = useTranslation();
+    const persian = isPersianLocale(i18n?.language);
     const containerRef = React.useRef<HTMLDivElement>(null);
     const selectedItemRef = React.useRef<HTMLDivElement>(null);
 
@@ -101,7 +105,7 @@ const ScrollPicker = React.memo<ScrollPickerProps>(
           className="h-full overflow-y-auto scrollbar-none hover:scrollbar-auto"
         >
           {options.map((option, index) => {
-            const isDisabled = disabledOptions.includes(index);
+            const isDisabled = disabledOptions.includes(Number(option));
             const isSelected = option === value;
             return (
               <div
@@ -122,7 +126,7 @@ const ScrollPicker = React.memo<ScrollPickerProps>(
                   },
                 )}
               >
-                {option}
+                {persian ? toPersianDigits(option) : option}
               </div>
             );
           })}
@@ -143,7 +147,7 @@ const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
       onChange,
       format = 'HH:mm:ss',
       disabled = false,
-      placeholder = 'Select time',
+      placeholder,
       className,
       hourStep = 1,
       minuteStep = 1,
@@ -174,6 +178,8 @@ const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
     },
     ref,
   ) => {
+    const { t, i18n } = useTranslation();
+    const persian = isPersianLocale(i18n?.language);
     const [isOpen, setIsOpen] = React.useState(false);
     const [inputValue, setInputValue] = React.useState('');
     const internalOpen = open !== undefined ? open : isOpen;
@@ -226,11 +232,11 @@ const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
           }
         }
 
-        setInputValue(formatted);
+        setInputValue(persian ? toPersianDigits(formatted) : formatted);
       } else {
         setInputValue('');
       }
-    }, [value, format, use12Hours]);
+    }, [value, format, use12Hours, persian]);
 
     const handleOpenChange = (newOpen: boolean) => {
       setIsOpen(newOpen);
@@ -259,52 +265,11 @@ const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
       fmt: string,
       use12H: boolean,
     ): Date | undefined => {
-      // Remove spaces and normalize input
-      const normalizedInput = input.trim();
-
-      // Define time regular expression pattern
-      let regex: RegExp;
-      // let hasAmPm = false;
-      if (use12H) {
-        if (fmt.toLowerCase().includes('ss')) {
-          regex = /^(\d{1,2}):(\d{1,2}):(\d{1,2})\s*(AM|PM|am|pm)?$/;
-          // hasAmPm = true;
-        } else {
-          regex = /^(\d{1,2}):(\d{1,2})\s*(AM|PM|am|pm)?$/;
-          // hasAmPm = true;
-        }
-      } else {
-        if (fmt.toLowerCase().includes('ss')) {
-          regex = /^(\d{1,2}):(\d{1,2}):(\d{1,2})$/;
-        } else {
-          regex = /^(\d{1,2}):(\d{1,2})$/;
-        }
-      }
-
-      const match = normalizedInput.match(regex);
-      if (!match) return undefined;
-
-      const [hourStr, minuteStr, secondStr, ampmStr] = match;
-
-      let hour = parseInt(hourStr, 10);
-      const minute = parseInt(minuteStr, 10);
-      const second = secondStr ? parseInt(secondStr, 10) : 0;
-
-      // Validate time range
-      if (minute >= 60 || second >= 60) return undefined;
-
-      if (use12H && ampmStr) {
-        const isPM = ampmStr.toLowerCase() === 'pm';
-        if (hour < 1 || hour > 12) return undefined;
-
-        if (isPM && hour !== 12) {
-          hour += 12;
-        } else if (!isPM && hour === 12) {
-          hour = 0;
-        }
-      } else if (!use12H) {
-        if (hour > 23) return undefined;
-      }
+      const clock = parseClockInput(input, fmt.toLowerCase().includes('ss'), use12H, value?.getHours() ?? 0);
+      if (!clock) return undefined;
+      const { hour, minute, second } = clock;
+      const limits = disabledTime?.();
+      if (limits?.disabledHours?.().includes(hour) || limits?.disabledMinutes?.(hour).includes(minute) || limits?.disabledSeconds?.(hour, minute).includes(second)) return undefined;
 
       const newDate = value ? new Date(value) : new Date();
       newDate.setHours(hour, minute, second, 0);
@@ -422,13 +387,10 @@ const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
 
     const disabledTimes = getDisabledTimes();
 
+    const disabledHourOptions = use12Hours ? Array.from({ length: 12 }, (_, i) => i + 1).filter(h => disabledTimes.disabledHours.includes(h % 12 + ((value?.getHours() ?? 0) >= 12 ? 12 : 0))) : disabledTimes.disabledHours;
     const hours = use12Hours
-      ? generateTimeOptions(
-          hourStep,
-          11,
-          disabledTimes.disabledHours.filter((h) => h <= 11),
-        )
-      : generateTimeOptions(hourStep, 23, disabledTimes.disabledHours);
+      ? Array.from({ length: 12 }, (_, i) => i + 1).filter(h => (h - 1) % Math.max(1, hourStep) === 0 && (!hideDisabledOptions || !disabledHourOptions.includes(h))).map(h => String(h).padStart(2, '0'))
+      : generateTimeOptions(hourStep, 23, disabledHourOptions);
 
     const minutes = generateTimeOptions(
       minuteStep,
@@ -499,13 +461,14 @@ const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
             <div className="relative">
               <Input
                 type="text"
+                dir="ltr"
                 value={inputValue}
                 onChange={handleInputChange}
-                placeholder={placeholder}
+                placeholder={placeholder ?? t('common.selectTime', 'Select time')}
                 disabled={disabled}
                 readOnly={inputReadOnly}
                 className={cn(
-                  'pl-3 pr-8 py-2 font-normal',
+                  'pl-3 pr-8 rtl:pl-8 rtl:pr-3 py-2 font-normal',
                   size === 'large' && 'h-10 text-base',
                   size === 'small' && 'h-8 text-sm',
                   status === 'error' && 'border-red-500',
@@ -515,7 +478,7 @@ const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
                 )}
                 autoFocus={autoFocus}
               />
-              <div className="absolute right-3 top-1/2 transform -translate-y-1/2 flex items-center">
+              <div className="absolute end-3 top-1/2 transform -translate-y-1/2 flex items-center">
                 {allowClear && value && inputValue && (
                   <button
                     type="button"
@@ -523,7 +486,8 @@ const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
                       e.stopPropagation();
                       handleClear();
                     }}
-                    className="mr-2 text-muted-foreground hover:text-foreground"
+                    aria-label={t('common.clear', 'Clear')}
+                    className="me-2 text-muted-foreground hover:text-foreground"
                   >
                     {clearIcon || '✕'}
                   </button>
@@ -549,13 +513,14 @@ const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
             style={popupStyle}
             avoidCollisions={true}
           >
-            <div className="flex items-center space-x-0">
+            <div className="flex items-center" dir="ltr">
               {/* <Clock className="text-muted-foreground" size={16} /> */}
-              <div className="flex space-x-2">
+              <div className="flex gap-2">
                 {/* Hour selection */}
                 <div className="flex flex-col">
                   <ScrollPicker
                     options={hours}
+                    disabledOptions={disabledHourOptions}
                     value={hourValue}
                     onChange={handleHourChange}
                     className="w-14"
@@ -568,6 +533,7 @@ const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
                     <div className="flex flex-col">
                       <ScrollPicker
                         options={minutes}
+                        disabledOptions={disabledTimes.disabledMinutes(value?.getHours() ?? 0)}
                         value={minuteValue}
                         onChange={handleMinuteChange}
                         className="w-14"
@@ -582,6 +548,7 @@ const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
                     <div className="flex flex-col">
                       <ScrollPicker
                         options={seconds}
+                        disabledOptions={disabledTimes.disabledSeconds(value?.getHours() ?? 0, value?.getMinutes() ?? 0)}
                         value={secondValue}
                         onChange={handleSecondChange}
                         className="w-14"
@@ -619,7 +586,7 @@ const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
                   onClick={handleSetNow}
                   className="w-full text-xs"
                 >
-                  Now
+                  {t('common.clockNow', 'Now')}
                 </Button>
               </div>
             )}

@@ -30,7 +30,7 @@ import {
   useFetchDocumentList,
   useGetDocumentFilter,
 } from '@/hooks/use-document-request';
-import dayjs from 'dayjs';
+import { formatLocalizedDate } from '@/utils/date';
 import { pick } from 'lodash';
 import { useMemo } from 'react';
 import { PaginatedTableLayout } from '@/components/paginated-table-layout';
@@ -53,11 +53,11 @@ import { useKnowledgeBaseContext } from '../contexts/knowledge-base-context';
 import { formatBytes } from '@/utils/file-util';
 import { useTranslation } from 'react-i18next';
 
-function formatDatasetCreateTime(createTime?: number) {
+function formatDatasetCreateTime(createTime?: number, language?: string) {
   if (!createTime) {
     return '';
   }
-  return dayjs(createTime).format('YYYY-MM-DD HH:mm:ss');
+  return formatLocalizedDate(createTime, language);
 }
 
 export type DatasetTableProps = Pick<
@@ -78,7 +78,7 @@ export function DatasetTable({
   showManageMetadataModal,
   bulkOperateBar,
 }: DatasetTableProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { knowledgeBase } = useKnowledgeBaseContext();
   const { parsingCount, pendingCount } = useGetDocumentFilter();
   const [sorting, setSorting] = React.useState<SortingState>([]);
@@ -188,7 +188,7 @@ export function DatasetTable({
         <PaginatedTableLayout
           footerLeading={
             <ResourceMetadata
-              createTime={formatDatasetCreateTime(knowledgeBase?.create_time)}
+              createTime={formatDatasetCreateTime(knowledgeBase?.create_time, i18n?.language)}
               items={metadataItems}
             />
           }

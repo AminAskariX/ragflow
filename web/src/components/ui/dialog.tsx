@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslation } from 'react-i18next';
+
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 import * as React from 'react';
@@ -49,6 +51,7 @@ const DialogContent = React.forwardRef<
     },
     ref,
   ) => {
+    const { t } = useTranslation();
     const mountedAtRef = React.useRef(Date.now());
 
     return (
@@ -87,14 +90,14 @@ const DialogContent = React.forwardRef<
             <DialogPrimitive.Close
               disabled={closeDisabled}
               className="
-        absolute right-4 top-4 p-2 rounded-sm opacity-70 outline-none text-text-secondary transition-colors
+        absolute end-4 top-4 p-2 rounded-sm opacity-70 outline-none text-text-secondary transition-colors
         hover:bg-border-button hover:text-text-primary
         focus-visible:bg-border-button focus-visible:text-text-primary
         disabled:pointer-events-none data-[state=open]:bg-bg-accent data-[state=open]:text-muted-foreground
       "
             >
               <X className="h-4 w-4" />
-              <span className="sr-only">Close</span>
+              <span className="sr-only">{t('common.localizedUi.close', "Close")}</span>
             </DialogPrimitive.Close>
           )}
         </DialogPrimitive.Content>
@@ -111,7 +114,7 @@ const DialogHeader = ({
   <div
     className={cn(
       '-mx-6 -mt-6 p-6 border-b-0.5 border-border-button',
-      'flex flex-col space-y-1.5 text-center sm:text-left',
+      'flex flex-col space-y-1.5 text-center sm:text-start',
       className,
     )}
     {...props}

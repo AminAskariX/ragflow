@@ -1,13 +1,14 @@
 import ListFilterBar from '@/components/list-filter-bar';
 import { CardContent, CardHeader } from '@/components/ui/card';
-import { t } from 'i18next';
+import { useTranslation } from 'react-i18next';
 import { useFetchMemoryMessageList } from './hook';
 import { MemoryTable } from './message-table';
 import { useFetchMemoryBaseConfiguration } from '../hooks/use-memory-setting';
 import { useCanWriteMemoryRole } from '@/ee/pages/memories/memory-dropdown-guard';
-import { formatDate } from '@/utils/date';
+import { formatLocalizedDate } from '@/utils/date';
 
 export default function MemoryMessage() {
+  const { t, i18n } = useTranslation();
   const { data: memory } = useFetchMemoryBaseConfiguration();
   const hasRoleWrite = useCanWriteMemoryRole(memory?.tenant_id ?? '');
   const { searchString, data, pagination, handleInputChange, setPagination } =
@@ -38,7 +39,7 @@ export default function MemoryMessage() {
           total={data?.messages?.total_count ?? 0}
           operatorPermission={memory?.operator_permission ?? 0}
           hasRoleWrite={hasRoleWrite}
-          createTime={formatDate(memory?.create_time)}
+          createTime={formatLocalizedDate(memory?.create_time, i18n?.language)}
         ></MemoryTable>
       </CardContent>
     </>

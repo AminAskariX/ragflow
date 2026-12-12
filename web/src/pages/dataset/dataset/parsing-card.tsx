@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { IDocumentInfo } from '@/interfaces/database/document';
-import { formatDate } from '@/utils/date';
+import { formatLocalizedDate } from '@/utils/date';
 import { useTranslation } from 'react-i18next';
 import reactStringReplace from 'react-string-replace';
 import { RunningStatus, RunningStatusMap } from './constant';
@@ -22,7 +22,7 @@ function Dot({ run }: { run: RunningStatus }) {
 }
 
 export const PopoverContent = ({ record }: IProps) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   // Go derives state from ingestion_status; Python reads the legacy run.
   const run = getDocumentRunningStatus(record);
   const label = t(`knowledgeDetails.runningStatus${run}`);
@@ -50,7 +50,7 @@ export const PopoverContent = ({ record }: IProps) => {
     {
       key: 'process_begin_at',
       label: t('knowledgeDetails.processBeginAt'),
-      children: formatDate(record.process_begin_at),
+      children: formatLocalizedDate(record.process_begin_at, i18n?.language),
     },
     {
       key: 'knowledgeDetails.process_duration',

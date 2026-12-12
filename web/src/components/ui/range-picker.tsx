@@ -1,5 +1,6 @@
 'use client';
 
+import { Calendar as PersianCalendar } from '@/components/originui/calendar';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import {
@@ -7,18 +8,30 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
+import { formatPersianDate, isPersianLocale } from '@/utils/persian-locale';
 import { format } from 'date-fns';
 import { CalendarIcon } from 'lucide-react';
-import { PropsRangeRequired } from 'react-day-picker';
+import type { ComponentProps } from 'react';
+import type { PropsRangeRequired } from 'react-day-picker';
+import { useTranslation } from 'react-i18next';
+
+type DatePickerWithRangeProps = Omit<PropsRangeRequired, 'mode'> & {
+  calendarSystem?: 'auto' | 'gregorian';
+  locale?: ComponentProps<typeof Calendar>['locale'];
+};
 
 export function DatePickerWithRange({
   selected,
+  calendarSystem = 'auto',
+  locale,
   ...props
-}: Omit<PropsRangeRequired, 'mode'>) {
-  //   const [date, setDate] = React.useState<DateRange | undefined>({
-  //     from: new Date(new Date().getFullYear(), 0, 20),
-  //     to: addDays(new Date(new Date().getFullYear(), 0, 20), 20),
-  //   });
+}: DatePickerWithRangeProps) {
+  const { t, i18n } = useTranslation();
+  // Explicit locale/calendar choices retain the existing Gregorian behavior.
+  const persian = calendarSystem === 'auto' && isPersianLocale(i18n?.language) && !locale;
+  const displayDate = (date: Date) => persian
+    ? formatPersianDate(date).slice(0, 10)
+    : format(date, 'yyyy-MM-dd');
 
   return (
     <Popover>
@@ -30,27 +43,39 @@ export function DatePickerWithRange({
         >
           <CalendarIcon />
           {selected?.from ? (
-            selected.to ? (
-              <>
-                {format(selected.from, 'yyyy-MM-dd')} -{' '}
-                {format(selected.to, 'yyyy-MM-dd')}
-              </>
-            ) : (
-              format(selected.from, 'yyyy-MM-dd')
-            )
+            <span className="inline-flex items-center gap-1">
+              <bdi>{displayDate(selected.from)}</bdi>
+              {selected.to && (
+                <>
+                  <span aria-hidden="true">–</span>
+                  <bdi>{displayDate(selected.to)}</bdi>
+                </>
+              )}
+            </span>
           ) : (
-            <span>Pick a date</span>
+            <span>{t('common.pickDate', 'Pick a date')}</span>
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-auto p-0" align="start">
-        <Calendar
-          mode="range"
-          selected={selected}
-          //   defaultMonth={date?.from}
-          numberOfMonths={2}
-          {...props}
-        />
+      <PopoverContent className="w-auto max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] overflow-auto p-0" align="start">
+        {persian ? (
+          <PersianCalendar
+            persian
+            defaultMonth={selected?.from}
+            mode="range"
+            selected={selected}
+            numberOfMonths={2}
+            {...props}
+          />
+        ) : (
+          <Calendar
+            locale={locale}
+            mode="range"
+            selected={selected}
+            numberOfMonths={2}
+            {...props}
+          />
+        )}
       </PopoverContent>
     </Popover>
   );

@@ -4,14 +4,16 @@ import {
 } from '@/components/list-filter-bar/interface';
 import { useTranslate } from '@/hooks/common-hooks';
 import { useGetDocumentFilter } from '@/hooks/use-document-request';
-import { formatDate } from '@/utils/date';
+import { formatLocalizedDate } from '@/utils/date';
 import { RunningStatus } from '@/constants/knowledge';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 
 export const EMPTY_METADATA_FIELD = 'empty_metadata';
 
 export function useSelectDatasetFilters() {
   const { t } = useTranslate('knowledgeDetails');
+  const { i18n } = useTranslation();
   const { filter, onOpenChange } = useGetDocumentFilter();
 
   const fileTypes = useMemo(() => {
@@ -61,7 +63,7 @@ export function useSelectDatasetFilters() {
               id: y.toString(),
               field: y.toString(),
               label: /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(y)
-                ? formatDate(y)
+                ? formatLocalizedDate(y, i18n?.language)
                 : y.toString(),
               value: [y],
               count: filter.metadata[x][y],
@@ -74,7 +76,7 @@ export function useSelectDatasetFilters() {
         });
       return list;
     }
-  }, [filter.metadata]);
+  }, [filter.metadata, i18n?.language]);
 
   const filters: FilterCollection[] = useMemo(() => {
     return [

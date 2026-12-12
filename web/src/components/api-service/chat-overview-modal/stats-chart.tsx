@@ -17,19 +17,21 @@
 import LineChart from '@/components/line-chart';
 import { useTranslate } from '@/hooks/common-hooks';
 import { IStats } from '@/interfaces/database/chat';
-import { formatDate } from '@/utils/date';
+import { formatLocalizedDate } from '@/utils/date';
 import camelCase from 'lodash/camelCase';
+import { useTranslation } from 'react-i18next';
 import { useSelectChartStatsList } from '../hooks';
 
 import styles from './index.module.less';
 
 const StatsLineChart = ({ statsType }: { statsType: keyof IStats }) => {
   const { t } = useTranslate('chat');
+  const { i18n } = useTranslation();
   const chartList = useSelectChartStatsList();
   const list =
     chartList[statsType]?.map((x) => ({
       ...x,
-      xAxis: formatDate(x.xAxis),
+      xAxis: formatLocalizedDate(x.xAxis, i18n?.language),
     })) ?? [];
 
   return (

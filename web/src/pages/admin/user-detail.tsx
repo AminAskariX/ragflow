@@ -14,14 +14,14 @@ import { Button } from '@/components/ui/button';
 import { Card, CardHeader } from '@/components/ui/card';
 
 import { getUserDetails } from '@/services/admin-service';
-import { formatDate } from '@/utils/date';
+import { formatLocalizedDate } from '@/utils/date';
 
 import UserDetailAssets from '@/ee/pages/admin/user-detail-assets';
 import { parseBooleanish } from './utils';
 
 function AdminUserDetail() {
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { id } = useParams();
 
   const { data: detail } = useQuery({
@@ -42,7 +42,7 @@ function AdminUserDetail() {
           className="h-10 px-3 dark:bg-bg-input dark:border-border-button"
           onClick={() => navigate(`${Routes.AdminUserManagement}`)}
         >
-          <LucideArrowLeft />
+          <LucideArrowLeft className="rtl:rotate-180" />
           <span>{t('admin.back')}</span>
         </Button>
       </nav>
@@ -58,15 +58,15 @@ function AdminUserDetail() {
               isPerson
             />
 
-            <span>{detail?.email}</span>
+            <bdi dir="ltr">{detail?.email}</bdi>
 
             <Badge
               variant={
                 parseBooleanish(detail?.is_active) ? 'success' : 'destructive'
               }
-              className="pl-[.5em]"
+              className="ps-[.5em]"
             >
-              <LucideDot className="size-[1em] stroke-[8] mr-1" />
+              <LucideDot className="size-[1em] stroke-[8] me-1" />
               {t(
                 parseBooleanish(detail?.is_active)
                   ? 'admin.active'
@@ -75,26 +75,26 @@ function AdminUserDetail() {
             </Badge>
           </section>
 
-          <section className="flex items-start px-14 space-x-14">
+          <section className="flex flex-wrap items-start px-14 gap-6 xl:gap-14">
             <div>
               <div className="text-sm text-text-secondary mb-2">
                 {t('admin.lastLoginTime')}
               </div>
-              <div>{formatDate(detail?.last_login_time) || '-'}</div>
+              <div>{formatLocalizedDate(detail?.last_login_time, i18n?.language) || '-'}</div>
             </div>
 
             <div>
               <div className="text-sm text-text-secondary mb-2">
                 {t('admin.createTime')}
               </div>
-              <div>{formatDate(detail?.create_date) || '-'}</div>
+              <div>{formatLocalizedDate(detail?.create_date, i18n?.language) || '-'}</div>
             </div>
 
             <div>
               <div className="text-sm text-text-secondary mb-2">
                 {t('admin.lastUpdateTime')}
               </div>
-              <div>{formatDate(detail?.update_date) || '-'}</div>
+              <div>{formatLocalizedDate(detail?.update_date, i18n?.language) || '-'}</div>
             </div>
 
             <div>

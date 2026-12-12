@@ -284,7 +284,7 @@ const SkillDetail: React.FC<SkillDetailProps> = ({
       return (
         <div className="flex flex-col items-center justify-center py-24 text-text-secondary">
           <FileText className="size-12 mb-4 opacity-50" />
-          <p>Select a file to view</p>
+          <p>{t('skills.selectFileToView')}</p>
         </div>
       );
     }
@@ -315,7 +315,7 @@ const SkillDetail: React.FC<SkillDetailProps> = ({
       {/* Page Header with Back Button - aligned with container below */}
       <header className="flex items-center justify-between px-6 py-4 bg-bg-base">
         <Button variant="outline" onClick={onClose}>
-          <ArrowBigLeft />
+          <ArrowBigLeft className="rtl:rotate-180" />
           {t('common.back')}
         </Button>
         <div className="flex items-center gap-2">
@@ -332,7 +332,7 @@ const SkillDetail: React.FC<SkillDetailProps> = ({
                   <span className="max-w-[120px] truncate">
                     {t('skills.versionHistory')}
                   </span>
-                  <ChevronDown className="size-3 ml-1" />
+                  <ChevronDown className="size-3 ms-1" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-[200px]">
@@ -377,7 +377,7 @@ const SkillDetail: React.FC<SkillDetailProps> = ({
           ) : (
             skill.metadata?.version && (
               <Badge variant="outline" className="text-xs h-8 px-2">
-                <Tag className="size-3 mr-1" />v{skill.metadata.version}
+                <Tag className="size-3 me-1" />v{skill.metadata.version}
               </Badge>
             )
           )}
@@ -388,7 +388,7 @@ const SkillDetail: React.FC<SkillDetailProps> = ({
       <div className="flex-1 mx-6 mb-4 border-0.5 border-border-button rounded-lg overflow-hidden bg-bg-base">
         <div className="flex h-full">
           {/* Sidebar - File Tree */}
-          <div className="w-80 border-r border-r-0.5 border-border-button flex flex-col bg-bg-base">
+          <div className="w-80 border-e border-e-0.5 border-border-button flex flex-col bg-bg-base">
             <div className="p-4 border-b border-b-0.5 border-border-button bg-bg-base">
               <h2 className="font-semibold text-lg truncate">{skill.name}</h2>
               {skill.metadata?.description && (
@@ -468,17 +468,17 @@ const SkillDetail: React.FC<SkillDetailProps> = ({
                   <p className="text-sm">
                     {skill?.source_type === 'search' &&
                     !(skill as any)._folderId
-                      ? 'Please reindex skills in settings to view files'
+                      ? t('skills.reindexToViewFiles')
                       : t('skills.noFiles')}
                   </p>
                 </div>
               ) : (
                 <div>
-                  <p className="text-text-secondary text-xs pl-2 mb-2">
+                  <p className="text-text-secondary text-xs ps-2 mb-2">
                     {t('skills.files')}
                     {currentFiles.length > 0 && (
-                      <span className="ml-1 text-text-tertiary">
-                        ({currentFiles.filter((f) => !f.is_dir).length} files)
+                      <span className="ms-1 text-text-tertiary">
+                        ({t('skills.filesCount', { count: currentFiles.filter((f) => !f.is_dir).length })})
                       </span>
                     )}
                   </p>
@@ -496,7 +496,7 @@ const SkillDetail: React.FC<SkillDetailProps> = ({
           </div>
 
           {/* Main Content */}
-          <div className="flex-1 overflow-auto p-6 bg-bg-base">
+          <div className="flex-1 min-w-0 overflow-auto p-6 bg-bg-base">
             {renderFileContent()}
           </div>
         </div>

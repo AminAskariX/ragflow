@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils';
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 import * as React from 'react';
 import { DayPicker } from 'react-day-picker';
+import { DayPicker as PersianDayPicker } from 'react-day-picker/persian';
 import { buttonVariants } from '../../ui/button';
 import './index.less';
 type DateRange = {
@@ -14,9 +15,11 @@ function Calendar({
   className,
   classNames,
   showOutsideDays = true,
+  persian = false,
   components: userComponents,
+  locale,
   ...props
-}: React.ComponentProps<typeof DayPicker>) {
+}: React.ComponentProps<typeof DayPicker> & { persian?: boolean }) {
   const defaultClassNames = {
     months: 'relative flex flex-col sm:flex-row gap-4',
     month: 'w-full',
@@ -81,15 +84,27 @@ function Calendar({
     ...userComponents,
   };
 
-  return (
-    <DayPicker
-      showOutsideDays={showOutsideDays}
-      className={cn('w-fit', className)}
-      classNames={mergedClassNames}
-      components={mergedComponents}
-      {...props}
-    />
-  );
+  const sharedProps = {
+    showOutsideDays,
+    className: cn('w-fit', className),
+    classNames: mergedClassNames,
+    components: mergedComponents,
+  };
+
+  // The Persian entry point requires a full locale, while the Gregorian
+  // picker accepts a partial locale. Let the Persian adapter supply its own.
+  if (persian) {
+    return (
+      <PersianDayPicker
+        {...sharedProps}
+        {...props}
+        dir="rtl"
+        numerals="arabext"
+      />
+    );
+  }
+
+  return <DayPicker {...sharedProps} {...props} locale={locale} />;
 }
 
 export { Calendar, type DateRange };

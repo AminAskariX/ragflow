@@ -42,7 +42,8 @@ const YearPicker = ({
 
   const dateValue = value ? new Date(value, 0, 1) : undefined;
 
-  return <DatePicker picker="year" value={dateValue} onChange={handleChange} />;
+  // Google Scholar accepts Gregorian publication years, not Jalali periods.
+  return <DatePicker calendarSystem="gregorian" picker="year" value={dateValue} onChange={handleChange} />;
 };
 
 export function GoogleScholarFormWidgets() {

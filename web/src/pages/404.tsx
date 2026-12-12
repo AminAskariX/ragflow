@@ -17,18 +17,21 @@
 import { Button } from '@/components/ui/button';
 import { useNavigatePage } from '@/hooks/logic-hooks/navigate-hooks';
 import { useLocation } from 'react-router';
+import { useTranslation } from 'react-i18next';
+import { isPersianLocale } from '@/utils/persian-locale';
 
 const NoFoundPage = () => {
+  const { t, i18n } = useTranslation();
   const location = useLocation();
   const { navigateToDefaultPage } = useNavigatePage();
   return (
     <div className="flex flex-col items-center justify-center min-h-[60vh]">
-      <div className="text-6xl font-bold text-text-secondary mb-4">404</div>
+      <div className="text-6xl font-bold text-text-secondary mb-4">{isPersianLocale(i18n?.language) ? '۴۰۴' : '404'}</div>
       <div className="text-lg text-text-secondary mb-8">
-        Page not found, please enter a correct address.
+        {t('common.localizedUi.pageNotFound', 'Page not found, please enter a correct address.')}
       </div>
       <Button onClick={navigateToDefaultPage(location.pathname)}>
-        Business
+        {t('common.localizedUi.returnToBusiness', 'Business')}
       </Button>
     </div>
   );

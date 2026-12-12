@@ -5,8 +5,18 @@ import { Check, ChevronRight, Circle } from 'lucide-react';
 import * as React from 'react';
 
 import { cn } from '@/lib/utils';
+import { isPersianLocale } from '@/utils/persian-locale';
+import { useTranslation } from 'react-i18next';
 
-const DropdownMenu = DropdownMenuPrimitive.Root;
+const DropdownMenu = ({ dir, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) => {
+  const { i18n } = useTranslation();
+  return (
+    <DropdownMenuPrimitive.Root
+      dir={dir ?? (isPersianLocale(i18n?.resolvedLanguage ?? i18n?.language) ? 'rtl' : undefined)}
+      {...props}
+    />
+  );
+};
 
 const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
 
@@ -34,7 +44,7 @@ const DropdownMenuSubTrigger = React.forwardRef<
     {...props}
   >
     {children}
-    <ChevronRight className="ms-auto" />
+    <ChevronRight className="ms-auto rtl:rotate-180" />
   </DropdownMenuPrimitive.SubTrigger>
 ));
 DropdownMenuSubTrigger.displayName =
@@ -92,7 +102,7 @@ const DropdownMenuItem = React.forwardRef<
       'focus:bg-bg-card',
       'data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
       '[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
-      inset && 'pl-8',
+      inset && 'ps-8',
       justifyBetween && 'flex justify-between',
       className,
     )}

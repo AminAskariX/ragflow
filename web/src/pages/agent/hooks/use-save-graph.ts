@@ -8,12 +8,13 @@ import {
   GlobalVariableType,
   RAGFlowNodeType,
 } from '@/interfaces/database/agent';
-import { formatDate } from '@/utils/date';
+import { formatLocalizedDate } from '@/utils/date';
 import { canEditAgent } from '@/ee/pages/agent/can-edit-agent';
 import i18n from '@/locales/config';
 import { useDebounceEffect } from 'ahooks';
 import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import useGraphStore from '../store';
 import { collectCanvasIssues } from '../utils/canvas-checklist';
 import { useBuildDslData } from './use-build-dsl';
@@ -161,7 +162,8 @@ export function shouldAutosaveCanvas({
 }
 
 export const useWatchAgentChange = (chatDrawerVisible: boolean) => {
-  const [time, setTime] = useState<string>();
+  const [time, setTime] = useState<number>();
+  const { i18n: locale } = useTranslation();
   const { id } = useParams();
   const nodes = useGraphStore((state) => state.nodes);
   const edges = useGraphStore((state) => state.edges);
@@ -170,7 +172,7 @@ export const useWatchAgentChange = (chatDrawerVisible: boolean) => {
   const { data: presence } = useFetchCanvasPresence();
 
   const setSaveTime = useCallback((updateTime: number) => {
-    setTime(formatDate(updateTime));
+    setTime(updateTime);
   }, []);
 
   useEffect(() => {
@@ -215,5 +217,5 @@ export const useWatchAgentChange = (chatDrawerVisible: boolean) => {
     },
   );
 
-  return time;
+  return time === undefined ? undefined : formatLocalizedDate(time, locale?.language);
 };

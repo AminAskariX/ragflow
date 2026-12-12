@@ -23,7 +23,7 @@ import { cn } from '@/lib/utils';
 import { useDataSourceInfo } from '@/pages/user-setting/data-source/constant';
 import { useGetKnowledgeSearchParams } from '@/hooks/route-hook';
 import { IDataSourceInfoMap } from '@/pages/user-setting/data-source/interface';
-import { formatDate, formatSecondsToHumanReadable } from '@/utils/date';
+import { formatLocalizedDate, formatSecondsToHumanReadable } from '@/utils/date';
 import {
   ColumnDef,
   ColumnFiltersState,
@@ -58,6 +58,7 @@ export const getFileLogsTableColumns = (
   t: TFunction<'translation', string>,
   showLog: (row: Row<IFileLogItem & DocumentLog>, active: LogTabs) => void,
   dataSourceInfo: IDataSourceInfoMap,
+  language?: string,
 ) => {
   // const { t } = useTranslate('knowledgeDetails');
   const columns: ColumnDef<IFileLogItem & DocumentLog>[] = [
@@ -175,7 +176,7 @@ export const getFileLogsTableColumns = (
       },
       cell: ({ row }) => (
         <div className="text-text-primary">
-          {formatDate(row.original.process_begin_at)}
+          {formatLocalizedDate(row.original.process_begin_at, language)}
         </div>
       ),
     },
@@ -225,6 +226,7 @@ export const getDatasetLogsTableColumns = (
   t: TFunction<'translation', string>,
   tRoot: TFunction<'translation', string>,
   showLog: (row: Row<IFileLogItem & DocumentLog>, active: LogTabs) => void,
+  language?: string,
 ) => {
   // const { t } = useTranslate('knowledgeDetails');
   const columns: ColumnDef<IFileLogItem & DocumentLog>[] = [
@@ -274,7 +276,7 @@ export const getDatasetLogsTableColumns = (
       },
       cell: ({ row }) => (
         <div className="text-text-primary">
-          {formatDate(row.original.process_begin_at)}
+          {formatLocalizedDate(row.original.process_begin_at, language)}
         </div>
       ),
     },
@@ -341,10 +343,11 @@ const FileLogsTable: FC<FileLogsTableProps> = ({
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [rowSelection, setRowSelection] = useState({});
   const { t } = useTranslate('knowledgeDetails');
-  const { t: tRoot } = useTranslation();
+  const { t: tRoot, i18n } = useTranslation();
   const { t: tDatasetOverview } = useTranslate('datasetOverview');
   const [isLogSheetVisible, setIsLogSheetVisible] = useState(false);
   const [logInfo, setLogInfo] = useState<ILogInfo>();
+  const [logStartTime, setLogStartTime] = useState<IFileLogItem['process_begin_at']>();
   const [selectedLogID, setSelectedLogID] = useState<string>();
   const [tableContainer, setTableContainer] = useState<HTMLDivElement | null>(
     null,
@@ -367,12 +370,13 @@ const FileLogsTable: FC<FileLogsTableProps> = ({
       // The pipeline log reports the legacy "Scheduled" ("5") for an enqueued
       // run; render it like the file list's queue state instead.
       status: row.original.operation_status,
-      startDate: formatDate(row.original.process_begin_at),
+
       duration: formatSecondsToHumanReadable(
         row.original.process_duration || 0,
       ),
       details: row.original.progress_msg ?? '',
     } as ILogInfo;
+    setLogStartTime(row.original.process_begin_at);
     setLogInfo(logDetail);
     setSelectedLogID(row.original.id);
     setIsLogSheetVisible(true);
@@ -386,6 +390,7 @@ const FileLogsTable: FC<FileLogsTableProps> = ({
     }
     return {
       ...logInfo,
+      startDate: formatLocalizedDate(logStartTime, i18n?.language),
       // Keep the seeded progress_msg visible until events arrive: blanking
       // details unconditionally flashes an empty sheet while the messages
       // query is still loading (mirrors the dataset page's useShowLog).
@@ -401,6 +406,8 @@ const FileLogsTable: FC<FileLogsTableProps> = ({
     };
   }, [
     logInfo,
+    logStartTime,
+    i18n?.language,
     messages,
     fetchPreviousPage,
     hasPreviousPage,
@@ -409,9 +416,9 @@ const FileLogsTable: FC<FileLogsTableProps> = ({
   const { dataSourceInfo } = useDataSourceInfo();
   const columns = useMemo(() => {
     return active === LogTabs.FILE_LOGS
-      ? getFileLogsTableColumns(t, showLog, dataSourceInfo)
-      : getDatasetLogsTableColumns(t, tRoot, showLog);
-  }, [active, dataSourceInfo, showLog, t, tRoot]);
+      ? getFileLogsTableColumns(t, showLog, dataSourceInfo, i18n?.language)
+      : getDatasetLogsTableColumns(t, tRoot, showLog, i18n?.language);
+  }, [active, dataSourceInfo, showLog, t, tRoot, i18n?.language]);
 
   const currentPagination = useMemo(
     () => ({

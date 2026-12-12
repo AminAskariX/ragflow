@@ -1,5 +1,8 @@
 'use client';
 
+import { useTranslation } from 'react-i18next';
+import { matchesPersianSearch } from '@/utils/persian-locale';
+
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -40,16 +43,17 @@ export const TransferList = memo(function ({
   targetKeys,
   children,
 }: TransferListProps) {
+  const { t } = useTranslation();
   const [leftList, setLeftList] = React.useState<TransferListItemType[]>([]);
   const [rightList, setRightList] = React.useState<TransferListItemType[]>([]);
   const [leftSearch, setLeftSearch] = React.useState('');
   const [rightSearch, setRightSearch] = React.useState('');
 
   const moveToRight = useCallback(() => {
-    const selectedItems = leftList.filter((item) => item.selected);
+    const selectedItems = leftList.filter((item) => item.selected && !item.disabled);
     const rightItems = [...rightList, ...selectedItems];
     setRightList(rightItems);
-    setLeftList(leftList.filter((item) => !item.selected));
+    setLeftList(leftList.filter((item) => !item.selected || item.disabled));
     onChange?.(
       rightItems.map((x) => x.key),
       TransferListMoveDirection.Right,
@@ -58,9 +62,9 @@ export const TransferList = memo(function ({
   }, [leftList, onChange, rightList]);
 
   const moveToLeft = useCallback(() => {
-    const selectedItems = rightList.filter((item) => item.selected);
+    const selectedItems = rightList.filter((item) => item.selected && !item.disabled);
     setLeftList((list) => [...list, ...selectedItems]);
-    const rightItems = rightList.filter((item) => !item.selected);
+    const rightItems = rightList.filter((item) => !item.selected || item.disabled);
     setRightList(rightItems);
     onChange?.(
       rightItems.map((x) => x.key),
@@ -76,7 +80,7 @@ export const TransferList = memo(function ({
       key: string,
     ) => {
       const updatedList = list.map((item) => {
-        if (item.key === key) {
+        if (item.key === key && !item.disabled) {
           return { ...item, selected: !item.selected };
         }
         return item;
@@ -99,28 +103,29 @@ export const TransferList = memo(function ({
   }, [items, targetKeys]);
 
   return (
-    <div className="flex space-x-4">
+    <div className="flex gap-4">
       <div className="w-1/2 shadow-sm bg-background rounded-sm">
         <div className="flex items-center justify-between">
           <Input
-            placeholder="Search"
-            className="rounded-br-none rounded-bl-none rounded-tr-none focus-visible:ring-0 focus-visible:border-blue-500"
+            placeholder={t('common.localizedUi.search', "Search")}
+            className="rounded-ee-none rounded-es-none rounded-se-none focus-visible:ring-0 focus-visible:border-blue-500"
             value={leftSearch}
             onChange={(e) => setLeftSearch(e.target.value)}
           />
           <Button
-            className="rounded-tl-none rounded-bl-none rounded-br-none border-l-0"
+            className="rounded-ss-none rounded-es-none rounded-ee-none border-s-0"
+            aria-label={t('common.localizedUi.moveToSelected', 'Move to selected')}
             onClick={moveToRight}
             size="icon"
             variant="outline"
           >
-            <ChevronRightIcon className="h-4 w-4" />
+            <ChevronRightIcon className="h-4 w-4 rtl:rotate-180" />
           </Button>
         </div>
         <ul className="h-[200px] border-l border-r border-b rounded-br-sm rounded-bl-sm p-1.5 overflow-y-scroll">
           {leftList
             .filter((item) =>
-              item.label.toLowerCase().includes(leftSearch.toLowerCase()),
+              matchesPersianSearch(item.label, leftSearch),
             )
             .map((item) => (
               <li
@@ -129,6 +134,8 @@ export const TransferList = memo(function ({
               >
                 <button
                   type={'button'}
+                  disabled={item.disabled}
+                  aria-pressed={!!item.selected}
                   className="flex items-center gap-1.5 w-full p-1.5"
                   onClick={() =>
                     toggleSelection(leftList, setLeftList, item.key)
@@ -149,16 +156,17 @@ export const TransferList = memo(function ({
       <div className="w-1/2 shadow-sm bg-background rounded-sm">
         <div className="flex items-center justify-between">
           <Button
-            className="rounded-tr-none rounded-br-none rounded-bl-none border-r-0"
+            className="rounded-se-none rounded-ee-none rounded-es-none border-e-0"
+            aria-label={t('common.localizedUi.moveToAvailable', 'Move to available')}
             onClick={moveToLeft}
             size="icon"
             variant="outline"
           >
-            <ChevronLeftIcon className="h-4 w-4" />
+            <ChevronLeftIcon className="h-4 w-4 rtl:rotate-180" />
           </Button>
           <Input
-            placeholder="Search"
-            className="rounded-bl-none rounded-br-none rounded-tl-none focus-visible:ring-0 focus-visible:border-blue-500"
+            placeholder={t('common.localizedUi.search', "Search")}
+            className="rounded-es-none rounded-ee-none rounded-ss-none focus-visible:ring-0 focus-visible:border-blue-500"
             value={rightSearch}
             onChange={(e) => setRightSearch(e.target.value)}
           />
@@ -166,7 +174,7 @@ export const TransferList = memo(function ({
         <ul className="h-[200px] border-l border-r border-b rounded-br-sm rounded-bl-sm p-1.5 overflow-y-scroll">
           {rightList
             .filter((item) =>
-              item.label.toLowerCase().includes(rightSearch.toLowerCase()),
+              matchesPersianSearch(item.label, rightSearch),
             )
             .map((item) => (
               <li
@@ -175,6 +183,8 @@ export const TransferList = memo(function ({
               >
                 <button
                   type="button"
+                  disabled={item.disabled}
+                  aria-pressed={!!item.selected}
                   className="flex items-center gap-1.5 p-1.5"
                   onClick={() =>
                     toggleSelection(rightList, setRightList, item.key)
