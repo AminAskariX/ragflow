@@ -113,6 +113,7 @@ export default {
         "tokenPlaceholder": "مثلاً eyJhbGciOiJIUzI1Ni..."
       },
       "selectTime": "انتخاب ساعت",
+      "pickDate": "انتخاب تاریخ",
       "clockNow": "اکنون",
       "loadingData": "در حال بارگیری…",
       "apiToken": "توکن",
