@@ -122,6 +122,13 @@ try {
       report.push({ check: 'Fixture width and screenshot', theme, width, passed: true });
     }
   }
+  await evaluate("document.querySelector('#persian-input-select input').focus(); true");
+  await command('Input.insertText', { text: 'كتاب فارسي' });
+  await wait('normalized Persian label suggestion', "Array.from(document.querySelectorAll('[data-state=open]')).some(el => el.textContent.includes('کتاب فارسی'))");
+  await command('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+  await command('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+  await wait('original option ID', "document.getElementById('selected-option-id').textContent === 'catalog-42'");
+  report.push({ check: 'Normalized Persian label commits the original option ID', passed: true });
   console.log(JSON.stringify({ status: 'passed', checks: report }, null, 2));
 } catch (error) {
   report.push({ check: String(error), passed: false });
