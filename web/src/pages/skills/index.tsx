@@ -44,6 +44,7 @@ import { useNavigatePage } from '@/hooks/logic-hooks/navigate-hooks';
 import fileManagerService from '@/services/file-manager-service';
 import { formatFileSize } from '@/utils/common-util';
 import { formatLocalizedDate } from '@/utils/date';
+import { formatSkillRelativeTime } from '@/utils/persian-locale';
 import { cn } from '@/lib/utils';
 import {
   Eye,
@@ -70,35 +71,10 @@ import UploadModal from './components/upload-modal';
 import { useSkills, useSkillSearchConfig } from './hooks';
 import type { Skill } from './types';
 
-// Format relative time
-const formatRelative = (timestamp: number): string => {
-  let normalized = timestamp;
-  if (normalized > 1e17) normalized = normalized / 1e6;
-  else if (normalized > 1e14) normalized = normalized / 1e3;
-  else if (normalized > 0 && normalized < 1e11) normalized = normalized * 1e3;
-
-  const diff = Date.now() - normalized;
-  if (diff < 0) return 'just now';
-
-  const minutes = Math.floor(diff / 60000);
-  if (minutes < 1) return 'just now';
-  if (minutes < 60) return `${minutes}m ago`;
-
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-
-  const days = Math.floor(hours / 24);
-  if (days < 30) return `${days}d ago`;
-
-  const months = Math.floor(days / 30);
-  if (months < 12) return `${months}mo ago`;
-
-  const years = Math.floor(months / 12);
-  return `${years}y ago`;
-};
-
 const SkillsPage: React.FC = () => {
   const { t, i18n } = useTranslation();
+  const formatRelative = useCallback((timestamp: number) =>
+    formatSkillRelativeTime(timestamp, i18n.language), [i18n.language]);
   const { pathname } = useLocation();
   const { navigateToFolder } = useNavigatePage();
   const [spaces, setSpaces] = useState<Array<{ id: string; name: string }>>([]);
@@ -739,7 +715,7 @@ const SkillsPage: React.FC = () => {
                         <TableHead className="w-[96px]">
                           {t('fileManager.size') || 'Size'}
                         </TableHead>
-                        <TableHead className="w-[96px] text-right">
+                        <TableHead className="w-[96px] text-end">
                           {t('common.action') || 'Action'}
                         </TableHead>
                       </TableRow>
@@ -796,7 +772,7 @@ const SkillsPage: React.FC = () => {
                               : '-'}
                           </TableCell>
                           <TableCell
-                            className="text-right"
+                            className="text-end"
                             onClick={(e) => e.stopPropagation()}
                           >
                             <Button
@@ -1065,13 +1041,13 @@ const SkillsPage: React.FC = () => {
               </colgroup>
               <thead className="bg-bg-title sticky top-0">
                 <tr>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-text-title">
+                  <th className="px-4 py-3 text-start text-sm font-medium text-text-title">
                     {t('skills.skillName') || 'Name'}
                   </th>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-text-title">
+                  <th className="px-4 py-3 text-start text-sm font-medium text-text-title">
                     {t('skills.version') || 'Version'}
                   </th>
-                  <th className="px-4 py-3 text-right text-sm font-medium text-text-title">
+                  <th className="px-4 py-3 text-end text-sm font-medium text-text-title">
                     {t('common.action') || 'Action'}
                   </th>
                 </tr>
@@ -1104,7 +1080,7 @@ const SkillsPage: React.FC = () => {
                       {skill.metadata?.version || '-'}
                     </td>
                     <td
-                      className="px-4 py-3 text-right"
+                      className="px-4 py-3 text-end"
                       onClick={(e) => e.stopPropagation()}
                     >
                       <Button
