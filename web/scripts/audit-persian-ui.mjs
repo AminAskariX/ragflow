@@ -22,16 +22,43 @@ export function auditSource(text, file = 'source.tsx') {
   };
   const visible = (value) => typeof value === 'string' && /[A-Za-z]{2,}/.test(value)
     && !/^\s*(https?:\/\/|data:|\/)/i.test(value);
+  // Only inspect branches that can become rendered values. Conditions, translation
+  // keys, callback bodies and arbitrary function arguments are not UI strings.
+  function visibleValues(node) {
+    if (!node) return [];
+    if (ts.isParenthesizedExpression(node) || ts.isJsxExpression(node)) {
+      return visibleValues(node.expression);
+    }
+    const value = literal(node);
+    if (visible(value)) return [{ node, value }];
+    if (ts.isConditionalExpression(node)) {
+      return [...visibleValues(node.whenTrue), ...visibleValues(node.whenFalse)];
+    }
+    if (ts.isBinaryExpression(node)) {
+      const op = node.operatorToken.kind;
+      if (op === ts.SyntaxKind.AmpersandAmpersandToken) return visibleValues(node.right);
+      if (op === ts.SyntaxKind.BarBarToken || op === ts.SyntaxKind.QuestionQuestionToken) {
+        return [...visibleValues(node.left), ...visibleValues(node.right)];
+      }
+    }
+    if (ts.isTemplateExpression(node)) {
+      const fragments = [node.head.text, ...node.templateSpans.map(span => span.literal.text)];
+      if (fragments.some(visible)) {
+        return [{ node, value: fragments.join('${…}') }];
+      }
+    }
+    return [];
+  }
   function visit(node) {
     if (ts.isJsxText(node)) {
       const value = node.getText(source).trim().replace(/\s+/g, ' ');
       if (visible(value)) report(node, 'jsx-text', value);
     } else if (ts.isJsxAttribute(node) && visibleAttributes.has(node.name.getText(source))) {
-      const value = literal(node.initializer);
-      if (visible(value)) report(node, 'jsx-attribute:' + node.name.getText(source), value);
+      for (const hit of visibleValues(node.initializer)) {
+        report(hit.node, 'jsx-attribute:' + node.name.getText(source), hit.value);
+      }
     } else if (ts.isJsxExpression(node) && !ts.isJsxAttribute(node.parent)) {
-      const value = literal(node);
-      if (visible(value)) report(node, 'jsx-expression', value);
+      for (const hit of visibleValues(node.expression)) report(hit.node, 'jsx-expression', hit.value);
     } else if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
       if (node.tagName.getText(source).split('.').at(-1) === 'DatePicker') {
         const attrs = node.attributes.properties.filter(ts.isJsxAttribute);
