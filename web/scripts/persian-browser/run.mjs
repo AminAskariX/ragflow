@@ -129,6 +129,27 @@ try {
   await command('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
   await wait('original option ID', "document.getElementById('selected-option-id').textContent === 'catalog-42'");
   report.push({ check: 'Normalized Persian label commits the original option ID', passed: true });
+  await evaluate("document.querySelector('#ambiguous-input-select input').focus(); true");
+  await command('Input.insertText', { text: 'کتاب' });
+  await wait('duplicate label popup', "Array.from(document.querySelectorAll('[data-state=open]')).some(el => el.textContent.includes('کتاب'))");
+  await command('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+  await command('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+  await sleep(200);
+  assert.equal(await evaluate("document.getElementById('ambiguous-option-id').textContent"), '');
+  await evaluate("document.getElementById('blur-target').focus(); true");
+  await sleep(300);
+  assert.equal(await evaluate("document.getElementById('ambiguous-option-id').textContent"), '');
+  report.push({ check: 'Duplicate labels do not silently select an ID on Enter or blur', passed: true });
+
+  await evaluate("document.querySelector('#ambiguous-input-select input').focus(); document.querySelector('#ambiguous-input-select input').select(); true");
+  await command('Input.insertText', { text: 'برچسب جدید' });
+  await command('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await command('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await evaluate("document.getElementById('blur-target').focus(); true");
+  await sleep(300);
+  assert.equal(await evaluate("document.getElementById('ambiguous-option-id').textContent"), '');
+  assert.equal(await evaluate("document.querySelector('#ambiguous-input-select input').value"), '');
+  report.push({ check: 'Escape cancels uncommitted input without a delayed tag creation', passed: true });
   console.log(JSON.stringify({ status: 'passed', checks: report }, null, 2));
 } catch (error) {
   report.push({ check: String(error), passed: false });
