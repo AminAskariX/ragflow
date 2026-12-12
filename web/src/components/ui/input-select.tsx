@@ -1,7 +1,7 @@
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { formatDate, formatPureDate } from '@/utils/date';
-import { matchesPersianSearch } from '@/utils/persian-locale';
+import { matchesPersianSearch, normalizePersianSearch } from '@/utils/persian-locale';
 import { isEmpty } from 'lodash';
 import { ChevronDown, X } from 'lucide-react';
 import * as React from 'react';
@@ -35,6 +35,21 @@ export interface InputSelectOption {
   value: string;
   /** Display label of the option */
   label: string | React.ReactNode;
+}
+
+/** Prefer exact labels. A normalized Persian match is safe only when unique. */
+function resolveInputLabel(options: InputSelectOption[], input: string) {
+  const exact = options.find(
+    (option) => getNodeText(option.label).toLowerCase() === input.toLowerCase(),
+  );
+  if (exact) return { option: exact, ambiguous: false };
+  const key = normalizePersianSearch(input);
+  const matches = key ? options.filter((option) => {
+    const label = getNodeText(option.label);
+    return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/u.test(label + input)
+      && normalizePersianSearch(label) === key;
+  }) : [];
+  return { option: matches.length === 1 ? matches[0] : undefined, ambiguous: matches.length > 1 };
 }
 
 /** Properties for the InputSelect component */
@@ -210,7 +225,7 @@ const InputSelect = React.forwardRef<HTMLInputElement, InputSelectProps>(
             typeof optionValue === 'number' ? optionValue : Number(optionValue);
           if (
             !(normalizedValue as number[]).includes(numValue) &&
-            !isNaN(numValue)
+            Number.isFinite(numValue)
           ) {
             newValue = [...(normalizedValue as number[]), numValue];
             onChange?.(newValue as number[]);
@@ -219,6 +234,7 @@ const InputSelect = React.forwardRef<HTMLInputElement, InputSelectProps>(
           const dateValue =
             optionValue instanceof Date ? optionValue : new Date(optionValue);
           if (
+            Number.isFinite(dateValue.getTime()) &&
             !(normalizedValue as Date[]).some(
               (d) => d.getTime() === dateValue.getTime(),
             )
@@ -237,13 +253,13 @@ const InputSelect = React.forwardRef<HTMLInputElement, InputSelectProps>(
         if (type === 'number') {
           const numValue =
             typeof optionValue === 'number' ? optionValue : Number(optionValue);
-          if (!isNaN(numValue)) {
+          if (Number.isFinite(numValue)) {
             onChange?.(numValue);
           }
         } else if (type === 'date' || type === 'datetime') {
           const dateValue =
             optionValue instanceof Date ? optionValue : new Date(optionValue);
-          onChange?.(dateValue);
+          if (Number.isFinite(dateValue.getTime())) onChange?.(dateValue);
         } else {
           onChange?.(optionValue);
         }
@@ -268,12 +284,11 @@ const InputSelect = React.forwardRef<HTMLInputElement, InputSelectProps>(
       if (inputValue.trim() === '') return;
 
       // Match by label text first
-      const matchedOption = options.find(
-        (opt) =>
-          getNodeText(opt.label).toLowerCase() === inputValue.toLowerCase(),
-      );
-      if (matchedOption) {
-        handleAddTag(matchedOption.value);
+      const match = resolveInputLabel(options, inputValue);
+      // Do not create a new tag or silently choose an ID for ambiguous labels.
+      if (match.ambiguous) return;
+      if (match.option) {
+        handleAddTag(match.option.value);
         return;
       }
 
@@ -281,7 +296,7 @@ const InputSelect = React.forwardRef<HTMLInputElement, InputSelectProps>(
       let valueToAdd: any;
       if (type === 'number') {
         const numValue = Number(inputValue);
-        if (isNaN(numValue)) return;
+        if (!Number.isFinite(numValue)) return;
         valueToAdd = numValue;
       } else if (type === 'date' || type === 'datetime') {
         const dateValue = new Date(inputValue);
@@ -390,17 +405,14 @@ const InputSelect = React.forwardRef<HTMLInputElement, InputSelectProps>(
     const showInputAsOption = React.useMemo(() => {
       if (!inputValue) return false;
 
-      const hasLabelMatch = options.some(
-        (option) =>
-          getNodeText(option.label).toLowerCase() ===
-          inputValue.toString().toLowerCase(),
-      );
+      const labelMatch = resolveInputLabel(options, inputValue);
+      const hasLabelMatch = !!labelMatch.option || labelMatch.ambiguous;
 
       let isAlreadySelected = false;
       if (type === 'number') {
         const numValue = Number(inputValue);
         isAlreadySelected =
-          !isNaN(numValue) && (normalizedValue as number[]).includes(numValue);
+          Number.isFinite(numValue) && (normalizedValue as number[]).includes(numValue);
       } else if (type === 'date' || type === 'datetime') {
         const dateValue = new Date(inputValue);
         isAlreadySelected =
@@ -564,7 +576,7 @@ const InputSelect = React.forwardRef<HTMLInputElement, InputSelectProps>(
                     let optionValue: any;
                     if (type === 'number') {
                       optionValue = Number(option.value);
-                      if (isNaN(optionValue)) return; // Skip invalid numbers
+                      if (!Number.isFinite(optionValue)) return; // Skip invalid numbers
                     } else if (type === 'date' || type === 'datetime') {
                       optionValue = new Date(option.value);
                       if (isNaN(optionValue.getTime())) return; // Skip invalid dates
