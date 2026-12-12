@@ -3298,6 +3298,10 @@ export default {
       "noData": "هنوز گزارشی وجود ندارد"
     },
     "skills": {
+      "viewSkill": "مشاهده مهارت",
+      "deleteSkillTitle": "حذف مهارت",
+      "deleteSkillDescription": "از حذف این مهارت مطمئن هستید؟ این عملیات قابل بازگشت نیست.",
+      "reindexToViewFiles": "برای مشاهده فایل‌ها، مهارت‌ها را در تنظیمات دوباره نمایه‌سازی کنید",
       "title": "مهارت‌ها",
       "name": "نام",
       "description": "توضیحات",
