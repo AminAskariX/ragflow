@@ -46,3 +46,16 @@ The report records recall@k, first relevant chunk reciprocal rank, and the propo
 Repeat the same 13 questions with the same model, dataset and settings. Add `--orthography arabic` to replace Persian yeh/kaf and Persian numerals with Arabic forms, or `--orthography spacing` to replace ZWNJ with spaces. Use separate output filenames for each run. The default `original` retains the source question unchanged, including any pre-existing Arabic letters. The report records the selected mode and which queries changed; compare corresponding case IDs and report changed-question results separately. ASCII identifiers, source expectations and answer criteria remain unchanged. Identical queries are retained as controls, so aggregate differences alone do not measure robustness of changed queries.
 
 برای مقایسه رفتار بازیابی در برابر «ی/ي»، «ک/ك» و نیم‌فاصله، سه اجرای مستقل با گزینه‌های بالا و تنظیمات کاملاً یکسان انجام دهید. نتیجه پرسش‌های تغییرکرده را به‌صورت موردبه‌مورد مقایسه کنید. این ابزار فقط پرسش آزمایشی را تغییر می‌دهد؛ متن سند، مدل و شناسه‌ها دست‌نخورده باقی می‌مانند. هیچ نتیجه اجرای زنده‌ای هنوز ثبت نشده است.
+
+## Paired variant analysis / مقایسه موردبه‌مورد
+
+After collecting independent original, Arabic-form and spacing reports on the same dedicated dataset with unchanged retrieval settings, run:
+
+```sh
+python compare_retrieval.py retrieval-original.json retrieval-arabic.json --output comparison-arabic.json
+python compare_retrieval.py retrieval-original.json retrieval-spacing.json --output comparison-spacing.json
+```
+
+The comparator matches case IDs, checks source scope, query-change flags and recorded retrieval settings, then recomputes recall, reciprocal rank and all-source coverage from ranked sources. It separates genuinely changed questions from unchanged controls, excludes unanswerable cases, and reports paired differences (variant minus baseline). An empty group is reported as null rather than zero. It rejects missing/duplicate cases and will not overwrite an existing report. Use the same parsed dataset and index snapshot, embedding/reranker and model versions for both runs; the comparator cannot independently verify that provenance. Repeated live runs are recommended when results are nondeterministic.
+
+پس از اجرای مستقل سه حالت با داده و تنظیمات ثابت، با فرمان‌های بالا نتیجه‌ها را مقایسه کنید. تفاوت معیارها به‌صورت «حالت جایگزین منهای حالت اصلی» محاسبه می‌شود. پرسش‌هایی که واقعاً تغییر کرده‌اند از پرسش‌های کنترل جدا می‌شوند؛ گروه بدون نمونه با مقدار null نمایش داده می‌شود. این ابزار آزمون کیفیت بازیابی است و صحت معنایی پاسخ، OCR یا معناداری آماری را تأیید نمی‌کند.
