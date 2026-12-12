@@ -1,5 +1,5 @@
 import unittest
-from run_retrieval import endpoint, validate_mapping, rank_sources, score_case
+from run_retrieval import endpoint, validate_mapping, rank_sources, score_case, query_variant
 
 class RetrievalTests(unittest.TestCase):
     def test_https_and_loopback(self):
@@ -8,6 +8,14 @@ class RetrievalTests(unittest.TestCase):
         for value in ("http://rag.example", "https://user:pw@rag.example", "https://rag.example?q=x", "ftp://rag.example"):
             with self.assertRaises(ValueError):
                 endpoint(value)
+
+    def test_query_variants(self):
+        original = "کد فارسی ۱۴۰۴ و API fa-IR DOC-FA-017 می‌شود"
+        self.assertEqual(query_variant(original, "original"), original)
+        self.assertEqual(query_variant(original, "arabic"), "كد فارسي ١٤٠٤ و API fa-IR DOC-FA-017 مي‌شود")
+        self.assertEqual(query_variant(original, "spacing"), "کد فارسی ۱۴۰۴ و API fa-IR DOC-FA-017 می شود")
+        with self.assertRaises(ValueError):
+            query_variant(original, "unknown")
 
     def test_mapping(self):
         mapping = {"01-delivery":"a", "02-returns":"b", "03-events":"c", "04-tech":"d"}
