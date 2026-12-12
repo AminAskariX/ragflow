@@ -64,10 +64,11 @@ export function McpCard({
           <h3 className="text-base font-normal truncate flex-1 text-text-primary">
             {data.name}
           </h3>
-          <div className="space-x-4">
+          <div className="flex items-center gap-4">
             {isSelectionMode ? (
               <McpSelectionGuard mcp={data}>
                 <Checkbox
+                  aria-label={t('common.localizedUi.selectRow', 'Select row')}
                   checked={selectedList.includes(data.id)}
                   onCheckedChange={onCheckedChange}
                   onClick={(e) => {
