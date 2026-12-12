@@ -37,6 +37,7 @@ import {
 } from '@/components/ui/tooltip';
 import { Eye, Tag, Trash2 } from 'lucide-react';
 import React, { memo } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { Skill } from '../types';
 
 interface SkillCardProps {
@@ -52,6 +53,7 @@ const SkillCard: React.FC<SkillCardProps> = ({
   onDelete,
   formatRelative,
 }) => {
+  const { t } = useTranslation();
   const fileCount = skill.files.filter((f) => !f.is_dir).length;
   const filesLoading = skill.files.length === 0 && (skill as any)._folderId;
 
@@ -68,7 +70,7 @@ const SkillCard: React.FC<SkillCardProps> = ({
 
           <div className="flex-1 min-w-0">
             <div className="flex justify-between items-start">
-              <h5 className="font-semibold text-base m-0 mb-2 truncate pr-2">
+              <h5 className="font-semibold text-base m-0 mb-2 truncate pe-2">
                 {skill.name}
               </h5>
 
@@ -81,6 +83,7 @@ const SkillCard: React.FC<SkillCardProps> = ({
                     <Button
                       variant="ghost"
                       size="icon-xs"
+                      aria-label={t('skills.viewSkill')}
                       onClick={(e: React.MouseEvent) => {
                         e.stopPropagation();
                         onView(skill);
@@ -89,7 +92,7 @@ const SkillCard: React.FC<SkillCardProps> = ({
                       <Eye className="size-4" />
                     </Button>
                   </TooltipTrigger>
-                  <TooltipContent>View</TooltipContent>
+                  <TooltipContent>{t('skills.viewSkill')}</TooltipContent>
                 </Tooltip>
 
                 <AlertDialog>
@@ -99,24 +102,24 @@ const SkillCard: React.FC<SkillCardProps> = ({
                         <Button
                           variant="ghost"
                           size="icon-xs"
+                          aria-label={t('common.delete')}
                           onClick={(e: React.MouseEvent) => e.stopPropagation()}
                         >
                           <Trash2 className="size-4 text-state-error" />
                         </Button>
                       </AlertDialogTrigger>
                     </TooltipTrigger>
-                    <TooltipContent>Delete</TooltipContent>
+                    <TooltipContent>{t('common.delete')}</TooltipContent>
                   </Tooltip>
                   <AlertDialogContent>
                     <AlertDialogHeader>
-                      <AlertDialogTitle>Delete Skill</AlertDialogTitle>
+                      <AlertDialogTitle>{t('skills.deleteSkillTitle')}</AlertDialogTitle>
                       <AlertDialogDescription>
-                        Are you sure you want to delete this skill? This action
-                        cannot be undone.
+                        {t('skills.deleteSkillDescription')}
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
                       <AlertDialogAction
                         onClick={() =>
                           onDelete(
@@ -127,7 +130,7 @@ const SkillCard: React.FC<SkillCardProps> = ({
                         }
                         className="bg-state-error hover:bg-state-error/90"
                       >
-                        Delete
+                        {t('common.delete')}
                       </AlertDialogAction>
                     </AlertDialogFooter>
                   </AlertDialogContent>
@@ -159,14 +162,14 @@ const SkillCard: React.FC<SkillCardProps> = ({
                 {filesLoading
                   ? '...'
                   : fileCount > 0
-                    ? `${fileCount} files`
+                    ? t('skills.filesCount', { count: fileCount })
                     : ''}
               </span>
 
               <div className="flex items-center gap-2">
                 {skill.metadata?.version && (
                   <Badge variant="outline" className="text-xs">
-                    <Tag className="size-3 mr-1" />v{skill.metadata.version}
+                    <Tag className="size-3 me-1" />v{skill.metadata.version}
                   </Badge>
                 )}
                 <span className="text-text-secondary text-xs">
