@@ -1,13 +1,22 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { DatePicker } from './date-picker';
+import { DatePickerWithRange } from './range-picker';
 
 let mockLanguage = 'fa';
 jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ i18n: { language: mockLanguage }, t: (key: string, fallback?: string) => fallback ?? key }),
+  useTranslation: () => ({ i18n: { language: mockLanguage }, t: (key: string, fallback?: string) => mockLanguage === 'fa' && key === 'common.pickDate' ? 'انتخاب تاریخ' : fallback ?? key }),
 }));
 // Exercise actual editable input and callback logic; calendar and time popup
 // rendering are separate browser acceptance checks.
-jest.mock('@/components/originui/calendar', () => ({ Calendar: () => null }));
+jest.mock('@/components/originui/calendar', () => ({
+  Calendar: ({ persian, mode, onSelect }: { persian?: boolean; mode?: string; onSelect?: (range: { from: Date; to: Date }) => void }) =>
+    mode === 'range' ? (
+      <button data-testid="range-calendar" data-persian={String(persian)}
+        onClick={() => onSelect?.({ from: new Date(2025, 2, 20), to: new Date(2025, 2, 21) })}>
+        Select range
+      </button>
+    ) : null,
+}));
 jest.mock('./time-picker', () => ({ TimePicker: () => null }));
 
 beforeEach(() => { mockLanguage = 'fa'; });
@@ -81,5 +90,37 @@ describe('Opt-in Jalali month and year fields', () => {
   test('displays the selected month using Jalali values', () => {
     render(<DatePicker picker="month" calendarSystem="persian" value={new Date(2025, 2, 20)} />);
     expect(screen.getByRole('textbox')).toHaveValue('۱۴۰۳/۱۲');
+  });
+});
+
+describe('Persian date range picker', () => {
+  const selected = { from: new Date(2025, 2, 20), to: new Date(2025, 2, 21) };
+  test('shows both Jalali endpoints and emits unchanged Gregorian Date objects', async () => {
+    const onSelect = jest.fn();
+    render(<DatePickerWithRange required selected={selected} onSelect={onSelect} />);
+    expect(screen.getByText('۱۴۰۳/۱۲/۳۰')).toBeInTheDocument();
+    expect(screen.getByText('۱۴۰۴/۰۱/۰۱')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button'));
+    const calendar = await screen.findByTestId('range-calendar');
+    expect(calendar).toHaveAttribute('data-persian', 'true');
+    fireEvent.click(calendar);
+    expect(onSelect).toHaveBeenCalledWith(selected);
+  });
+  test('shows an incomplete range and a localized empty placeholder', () => {
+    const { rerender } = render(<DatePickerWithRange required selected={{ from: selected.from }} />);
+    expect(screen.getByText('۱۴۰۳/۱۲/۳۰')).toBeInTheDocument();
+    expect(screen.queryByText('۱۴۰۴/۰۱/۰۱')).not.toBeInTheDocument();
+    rerender(<DatePickerWithRange required selected={undefined} />);
+    expect(screen.getByText('انتخاب تاریخ')).toBeInTheDocument();
+  });
+  test('preserves Gregorian dates with an explicit override and after language changes', () => {
+    const { rerender } = render(<DatePickerWithRange required selected={selected} calendarSystem="gregorian" />);
+    expect(screen.getByText('2025-03-20')).toBeInTheDocument();
+    rerender(<DatePickerWithRange required selected={selected} />);
+    expect(screen.getByText('۱۴۰۳/۱۲/۳۰')).toBeInTheDocument();
+    mockLanguage = 'en';
+    rerender(<DatePickerWithRange required selected={selected} />);
+    expect(screen.getByText('2025-03-20')).toBeInTheDocument();
+    expect(screen.getByText('2025-03-21')).toBeInTheDocument();
   });
 });
