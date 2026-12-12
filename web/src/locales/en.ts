@@ -31,6 +31,7 @@ export default {
       apiToken: "Token",
       clockNow: 'Now',
       selectTime: 'Select time',
+      pickDate: 'Pick a date',
       confirm: 'Confirm',
       back: 'Back',
       noResults: 'No results found',
