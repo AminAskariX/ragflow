@@ -217,6 +217,10 @@ export default {
       expandSidebar: 'Expand sidebar',
     },
     skills: {
+      viewSkill: "View skill",
+      deleteSkillTitle: "Delete skill",
+      deleteSkillDescription: "Are you sure you want to delete this skill? This action cannot be undone.",
+      reindexToViewFiles: "Please reindex skills in settings to view files",
       title: 'Skills',
       selectSpace: 'Select a skill space to get started',
       spacePlaceholder: 'Enter space name',
