@@ -42,7 +42,7 @@ function AdminUserDetail() {
           className="h-10 px-3 dark:bg-bg-input dark:border-border-button"
           onClick={() => navigate(`${Routes.AdminUserManagement}`)}
         >
-          <LucideArrowLeft />
+          <LucideArrowLeft className="rtl:rotate-180" />
           <span>{t('admin.back')}</span>
         </Button>
       </nav>
@@ -58,15 +58,15 @@ function AdminUserDetail() {
               isPerson
             />
 
-            <span>{detail?.email}</span>
+            <bdi dir="ltr">{detail?.email}</bdi>
 
             <Badge
               variant={
                 parseBooleanish(detail?.is_active) ? 'success' : 'destructive'
               }
-              className="pl-[.5em]"
+              className="ps-[.5em]"
             >
-              <LucideDot className="size-[1em] stroke-[8] mr-1" />
+              <LucideDot className="size-[1em] stroke-[8] me-1" />
               {t(
                 parseBooleanish(detail?.is_active)
                   ? 'admin.active'
@@ -75,7 +75,7 @@ function AdminUserDetail() {
             </Badge>
           </section>
 
-          <section className="flex items-start px-14 space-x-14">
+          <section className="flex flex-wrap items-start px-14 gap-6 xl:gap-14">
             <div>
               <div className="text-sm text-text-secondary mb-2">
                 {t('admin.lastLoginTime')}
