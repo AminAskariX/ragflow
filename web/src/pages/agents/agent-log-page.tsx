@@ -72,12 +72,13 @@ const AgentLogPage: React.FC = () => {
       title: t('flow.id'),
       dataIndex: 'id',
       key: 'id',
+      render: (text: string) => <bdi dir="ltr">{text}</bdi>,
     },
     {
       title: t('flow.userId'),
       dataIndex: 'user_id',
       key: 'user_id',
-      render: (text: string) => <span>{text}</span>,
+      render: (text: string) => <bdi dir="ltr">{text}</bdi>,
     },
     {
       title: t('flow.logTitle'),
@@ -272,11 +273,11 @@ const AgentLogPage: React.FC = () => {
         </Breadcrumb>
       </PageHeader>
       <div className="p-4">
-        <div className="flex justify-between items-center">
+        <div className="flex flex-wrap gap-3 justify-between items-center">
           <h1 className="text-2xl font-bold mb-4">{t('flow.log')}</h1>
 
-          <div className="flex justify-end space-x-2 mb-4 text-foreground">
-            <div className="flex items-center space-x-2">
+          <div className="flex flex-wrap items-center justify-end gap-2 mb-4 text-foreground">
+            <div className="flex flex-wrap items-center gap-2">
               <Button onClick={onExportClick} loading={exportLoading}>
                 {t('flow.exportCurrentPage')}
               </Button>
@@ -289,7 +290,7 @@ const AgentLogPage: React.FC = () => {
                 className="w-32"
               ></SearchInput>
             </div>
-            <div className="flex items-center space-x-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="whitespace-nowrap">{t('flow.latestDate')}</span>
               <DatePickerWithRange
                 required
@@ -339,7 +340,7 @@ const AgentLogPage: React.FC = () => {
                       {column.title}
                       {column.sortable &&
                         sortConfig?.orderby === column.dataIndex && (
-                          <span className="ml-1">
+                          <span className="ms-1">
                             {sortConfig.desc ? '↓' : '↑'}
                           </span>
                         )}
@@ -356,7 +357,7 @@ const AgentLogPage: React.FC = () => {
                     className="h-24 text-center"
                   >
                     <Spin size="large">
-                      <span className="sr-only">Loading...</span>
+                      <span className="sr-only">{t('common.localizedUi.loading', 'Loading')}</span>
                     </Spin>
                   </TableCell>
                 </TableRow>
@@ -400,7 +401,7 @@ const AgentLogPage: React.FC = () => {
           {/* </div> */}
         </div>
         <div className="flex justify-end mt-4 w-full">
-          <div className="space-x-2">
+          <div className="flex gap-2">
             <RAGFlowPagination
               {...pagination}
               total={pagination.total}
