@@ -138,3 +138,31 @@ export function matchesPersianSearch(value: string, query: string): boolean {
   const normalized = normalizePersianSearch(query);
   return !!normalized && normalizePersianSearch(value).includes(normalized);
 }
+
+/** Display skill timestamps in the active Persian locale, without changing stored values.
+ * Preserve the existing compact English presentation for other languages.
+ */
+export function formatSkillRelativeTime(
+  timestamp: number, language?: string, now = Date.now(),
+): string {
+  if (!Number.isFinite(timestamp) || timestamp <= 0 || !Number.isFinite(now)) return '';
+  let milliseconds = timestamp;
+  if (milliseconds > 1e17) milliseconds /= 1e6;
+  else if (milliseconds > 1e14) milliseconds /= 1e3;
+  else if (milliseconds < 1e11) milliseconds *= 1e3;
+  const minutes = Math.floor(Math.max(0, now - milliseconds) / 60000);
+  const fa = isPersianLocale(language)
+    ? new Intl.RelativeTimeFormat('fa-IR-u-nu-arabext', { numeric: 'auto' })
+    : undefined;
+  if (minutes < 1) return fa ? fa.format(0, 'second') : 'just now';
+  const hours = Math.floor(minutes / 60);
+  const days = Math.floor(hours / 24);
+  const months = Math.floor(days / 30);
+  const years = Math.floor(months / 12);
+  const [value, unit, suffix]: [number, Intl.RelativeTimeFormatUnit, string] =
+    minutes < 60 ? [minutes, 'minute', 'm'] :
+    hours < 24 ? [hours, 'hour', 'h'] :
+    days < 30 ? [days, 'day', 'd'] :
+    months < 12 ? [months, 'month', 'mo'] : [years, 'year', 'y'];
+  return fa ? fa.format(-value, unit) : `${value}${suffix} ago`;
+}
