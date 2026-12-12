@@ -39,16 +39,21 @@ export interface InputSelectOption {
 
 /** Prefer exact labels. A normalized Persian match is safe only when unique. */
 function resolveInputLabel(options: InputSelectOption[], input: string) {
-  const exact = options.find(
+  const unique = (matches: InputSelectOption[]) =>
+    [...new Map(matches.map((option) => [option.value, option])).values()];
+  const exact = unique(options.filter(
     (option) => getNodeText(option.label).toLowerCase() === input.toLowerCase(),
-  );
-  if (exact) return { option: exact, ambiguous: false };
+  ));
+  if (exact.length) return {
+    option: exact.length === 1 ? exact[0] : undefined,
+    ambiguous: exact.length > 1,
+  };
   const key = normalizePersianSearch(input);
-  const matches = key ? options.filter((option) => {
+  const matches = key ? unique(options.filter((option) => {
     const label = getNodeText(option.label);
     return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/u.test(label + input)
       && normalizePersianSearch(label) === key;
-  }) : [];
+  })) : [];
   return { option: matches.length === 1 ? matches[0] : undefined, ambiguous: matches.length > 1 };
 }
 
@@ -154,6 +159,14 @@ const InputSelect = React.forwardRef<HTMLInputElement, InputSelectProps>(
     const [open, setOpen] = React.useState(false);
     const [isFocused, setIsFocused] = React.useState(false);
     const inputRef = React.useRef<HTMLInputElement>(null);
+    const blurTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+    const cancelBlur = () => {
+      if (blurTimer.current !== null) clearTimeout(blurTimer.current);
+      blurTimer.current = null;
+    };
+    React.useEffect(() => () => {
+      if (blurTimer.current !== null) clearTimeout(blurTimer.current);
+    }, []);
     const { t } = useTranslation();
 
     React.useImperativeHandle(ref, () => inputRef.current as HTMLInputElement, [
@@ -216,6 +229,7 @@ const InputSelect = React.forwardRef<HTMLInputElement, InputSelectProps>(
      * @param optionValue - The value of the tag to add
      */
     const handleAddTag = (optionValue: any) => {
+      cancelBlur();
       let newValue: any[];
 
       if (multi) {
@@ -319,6 +333,7 @@ const InputSelect = React.forwardRef<HTMLInputElement, InputSelectProps>(
       }
     };
     const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+      if (e.nativeEvent.isComposing || e.keyCode === 229) return;
       if (
         e.key === 'Backspace' &&
         inputValue === '' &&
@@ -352,7 +367,10 @@ const InputSelect = React.forwardRef<HTMLInputElement, InputSelectProps>(
         e.preventDefault();
         commitInputValue();
       } else if (e.key === 'Escape') {
-        inputRef.current?.blur();
+        e.preventDefault();
+        e.stopPropagation();
+        cancelBlur();
+        setInputValue('');
         setOpen(false);
       } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         // Allow navigation in the dropdown
@@ -367,13 +385,16 @@ const InputSelect = React.forwardRef<HTMLInputElement, InputSelectProps>(
     };
 
     const handleInputFocus = () => {
+      cancelBlur();
       setOpen(true);
       setIsFocused(true);
     };
 
     const handleInputBlur = () => {
       // Delay closing to allow click on options to register
-      setTimeout(() => {
+      cancelBlur();
+      blurTimer.current = setTimeout(() => {
+        blurTimer.current = null;
         commitInputValue();
         setOpen(false);
         setIsFocused(false);
