@@ -54,6 +54,16 @@ def score_case(case, ranked):
             "recall": len(found) / len(expected), "all_sources": found == expected,
             "reciprocal_rank": 1 / first if first else 0}
 
+def query_variant(question, mode):
+    """Change spelling representation only; preserve ASCII identifiers."""
+    if mode == "original":
+        return question
+    if mode == "arabic":
+        return question.translate(str.maketrans("یک۰۱۲۳۴۵۶۷۸۹", "يك٠١٢٣٤٥٦٧٨٩"))
+    if mode == "spacing":
+        return question.replace("\u200c", " ")
+    raise ValueError("Unknown orthography mode")
+
 def retrieve(url, key, dataset_id, ids, question, k, threshold, keyword_weight, timeout):
     body = {"question": question, "dataset_ids": [dataset_id], "document_ids": ids,
             "page": 1, "page_size": k, "similarity_threshold": threshold,
@@ -84,6 +94,8 @@ def main():
     parser.add_argument("--keyword-weight", type=float, default=0.7)
     parser.add_argument("--timeout", type=int, default=60)
     parser.add_argument("--model-note", required=True, help="Parser/embedding/reranker and model versions")
+    parser.add_argument("--orthography", choices=("original", "arabic", "spacing"),
+                        default="original", help="Run the same cases with an alternate Persian query representation")
     args = parser.parse_args()
     key = os.environ.get("RAGFLOW_API_KEY")
     if not key:
@@ -97,11 +109,15 @@ def main():
     cases = json.loads((ROOT / "cases.json").read_text(encoding="utf-8"))
     rows = []
     for case in cases:
-        payload = retrieve(url, key, args.dataset_id, list(inverse), case["question"],
+        question = query_variant(case["question"], args.orthography)
+        payload = retrieve(url, key, args.dataset_id, list(inverse), question,
                            args.k, args.threshold, args.keyword_weight, args.timeout)
-        rows.append(score_case(case, rank_sources(payload, inverse, args.k)))
+        row = score_case(case, rank_sources(payload, inverse, args.k))
+        row["query_changed"] = question != case["question"]
+        rows.append(row)
     scored = [row for row in rows if row["scored"]]
     report = {"k": args.k, "threshold": args.threshold, "keyword_weight": args.keyword_weight,
+              "orthography": args.orthography, "changed_queries": sum(row["query_changed"] for row in rows),
               "model_note": args.model_note, "total": len(rows), "scored": len(scored),
               "mean_recall": sum(row["recall"] for row in scored) / len(scored),
               "mrr": sum(row["reciprocal_rank"] for row in scored) / len(scored),
