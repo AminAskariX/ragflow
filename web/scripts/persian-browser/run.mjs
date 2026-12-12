@@ -97,6 +97,30 @@ try {
   assert.equal(await evaluate("document.querySelector('#calendar-fixture [dir=rtl]') !== null"), true);
   report.push({ check: 'Persian direction, calendar, technical input and local font', passed: true });
 
+
+  assert.equal(await evaluate("getComputedStyle(document.querySelector('#table-fixture th')).textAlign"), 'start');
+  assert.equal(await evaluate("document.getElementById('date-picker-range').textContent.includes('۱۴۰۳/۱۲/۳۰')"), true);
+  await command('Emulation.setDeviceMetricsOverride', { width: 360, height: 900, deviceScaleFactor: 1, mobile: false });
+  await click('date-picker-range');
+  await wait('real Persian range popup', "document.querySelector('[role=dialog] [dir=rtl]') !== null");
+  await sleep(250);
+  assert.equal(await evaluate("(() => {const el = document.querySelector('[role=dialog]'); return el.getBoundingClientRect().width <= innerWidth;})()"), true, 'Range popup wider than mobile viewport');
+  await screenshot('range-mobile');
+  await command('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await command('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await wait('range popup closes', "document.querySelector('[role=dialog] [dir=rtl]') === null");
+  await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+  await click('date-picker-range');
+  await wait('two Persian range months', "Array.from(document.querySelectorAll('[role=dialog] td:not([data-outside]) button')).filter(b => b.textContent.trim() === '۱' && !b.disabled).length === 2");
+  await screenshot('range-desktop');
+  await evaluate("Array.from(document.querySelectorAll('[role=dialog] td:not([data-outside]) button')).filter(b => b.textContent.trim() === '۱' && !b.disabled).at(-1).click(); true");
+  await wait('actual range callback crosses Nowruz', "document.getElementById('raw-range').textContent === '2025-03-20|2025-03-21'");
+  assert.equal(await evaluate("document.getElementById('date-picker-range').textContent.includes('۱۴۰۴/۰۱/۰۱')"), true);
+  await command('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await command('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await wait('range popup closed after selection', "document.querySelector('[role=dialog] [dir=rtl]') === null");
+  report.push({ check: 'Real Persian range selection across Nowruz, mobile popup and logical table heading', passed: true });
+
   await evaluate("document.getElementById('smoke-date').focus(); document.getElementById('smoke-date').select(); true");
   await command('Input.insertText', { text: '۱۴۰۴/۰۱/۰۱ ۱۲:۳۰:۰۰' });
   await evaluate("document.getElementById('blur-target').focus(); true");
