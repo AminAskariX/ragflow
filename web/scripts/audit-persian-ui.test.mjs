@@ -16,3 +16,13 @@ test('reports date picker period configuration and date formatting candidates', 
 test('does not classify a URL as a visible translation candidate', () => {
   assert.deepEqual(auditSource(`const UI = () => <a title="https://example.com" href="/path">۱۲۳</a>;`), []);
 });
+
+test('finds conditional display values and fallback labels without reporting condition literals', () => {
+  const hits = auditSource(`const UI = () => <div title={mode === 'internal' ? 'Open file' : t('common.close')} aria-label={t('common.search') || 'Search files'}>{ready && 'Ready to view'}{state === 'draft' ? 'Draft item' : 'Published item'}</div>;`);
+  assert.deepEqual(hits.map(x => x.value), ['Open file', 'Search files', 'Ready to view', 'Draft item', 'Published item']);
+});
+test('finds visible template fragments but not callback bodies or URL templates', () => {
+  const hits = auditSource('const UI = () => <><span>{`${count} files`}</span><button onClick={() => notify("Not a label")}>{t("common.save")}</button><a title={`https://example.com/${id}`}/></>;');
+  assert.equal(hits.length, 1);
+  assert.equal(hits[0].value, '${…} files');
+});
