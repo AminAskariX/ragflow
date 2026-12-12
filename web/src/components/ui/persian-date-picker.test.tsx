@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { DatePicker } from './date-picker';
 import { DatePickerWithRange } from './range-picker';
+import { enUS } from 'date-fns/locale';
 
 let mockLanguage = 'fa';
 jest.mock('react-i18next', () => ({
@@ -112,6 +113,11 @@ describe('Persian date range picker', () => {
     expect(screen.queryByText('۱۴۰۴/۰۱/۰۱')).not.toBeInTheDocument();
     rerender(<DatePickerWithRange required selected={undefined} />);
     expect(screen.getByText('انتخاب تاریخ')).toBeInTheDocument();
+  });
+  test('preserves an explicitly supplied Gregorian locale in Persian UI', () => {
+    render(<DatePickerWithRange required selected={selected} locale={enUS} />);
+    expect(screen.getByText('2025-03-20')).toBeInTheDocument();
+    expect(screen.getByText('2025-03-21')).toBeInTheDocument();
   });
   test('preserves Gregorian dates with an explicit override and after language changes', () => {
     const { rerender } = render(<DatePickerWithRange required selected={selected} calendarSystem="gregorian" />);
