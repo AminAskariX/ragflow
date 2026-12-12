@@ -22,6 +22,7 @@ function Fixture() {
   const { setTheme } = useTheme();
   const [value, setValue] = useState<Date | undefined>(sample);
   const [selection, setSelection] = useState<string>('');
+  const [ambiguous, setAmbiguous] = useState<string>('');
   return (
     <main id="smoke-fixture" className="bg-bg-base text-text-primary" style={{ maxWidth: 720, margin: '0 auto', padding: 16, boxSizing: 'border-box', height: '100%', overflowY: 'auto', fontFamily: 'var(--font-sans)' }}>
       <h1 id="font-sample" style={{ fontSize: 24, marginBottom: 16 }}>{fa ? 'رگ‌فلو — آزمون رابط فارسی' : 'RAGFlow browser fixture'}</h1>
@@ -42,6 +43,10 @@ function Fixture() {
       <section id="persian-input-select" style={{ marginTop: 16 }}>
         <InputSelect value={selection} options={[{ value: 'catalog-42', label: 'کتاب فارسی' }]} onChange={(next) => { if (typeof next === 'string') setSelection(next); }} />
         <output id="selected-option-id">{selection}</output>
+      </section>
+      <section id="ambiguous-input-select" style={{ marginTop: 16 }}>
+        <InputSelect value={ambiguous} options={[{ value: 'duplicate-a', label: 'کتاب' }, { value: 'duplicate-b', label: 'کتاب' }]} onChange={(next) => { if (typeof next === 'string') setAmbiguous(next); }} />
+        <output id="ambiguous-option-id">{ambiguous}</output>
       </section>
       <input id="technical-input" type="email" defaultValue="developer@example.test" style={{ width: '100%', marginTop: 12 }} />
     </main>
