@@ -163,7 +163,10 @@ export const changeLanguageAsync = async (
   updateDocumentLocale(lng);
 
   await i18n.changeLanguage(normalizedLng);
-  applyPersianDocumentDirection(document.documentElement, i18n.resolvedLanguage);
+  applyPersianDocumentDirection(
+    document.documentElement,
+    i18n.resolvedLanguage,
+  );
 };
 
 export const initLanguage = async (): Promise<void> => {

@@ -26,17 +26,26 @@ describe('Persian document direction', () => {
     await instance.changeLanguage('fa');
     expect(instance.language).toBe('fa');
     expect(instance.resolvedLanguage).toBe('en');
-    applyPersianDocumentDirection(document.documentElement, instance.resolvedLanguage);
+    applyPersianDocumentDirection(
+      document.documentElement,
+      instance.resolvedLanguage,
+    );
     expect(document.documentElement.dir).toBe('ltr');
 
     instance.addResourceBundle('fa', 'translation', { hello: 'سلام' });
     await instance.changeLanguage('fa');
     expect(instance.resolvedLanguage).toBe('fa');
-    applyPersianDocumentDirection(document.documentElement, instance.resolvedLanguage);
+    applyPersianDocumentDirection(
+      document.documentElement,
+      instance.resolvedLanguage,
+    );
     expect(document.documentElement.dir).toBe('rtl');
 
     await instance.changeLanguage('en');
-    applyPersianDocumentDirection(document.documentElement, instance.resolvedLanguage);
+    applyPersianDocumentDirection(
+      document.documentElement,
+      instance.resolvedLanguage,
+    );
     expect(document.documentElement.dir).toBe('ltr');
   });
 });
