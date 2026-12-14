@@ -25,7 +25,9 @@ function Controls({ dir }: { dir?: 'rtl' | 'ltr' }) {
         <RadioGroupItem value="a" aria-label="A" />
       </RadioGroup>
       <Select dir={dir}>
-        <SelectTrigger aria-label="Choice"><SelectValue /></SelectTrigger>
+        <SelectTrigger aria-label="Choice">
+          <SelectValue />
+        </SelectTrigger>
       </Select>
     </>
   );
@@ -52,19 +54,27 @@ describe('Persian direction provider', () => {
     const i18n = await instance();
     render(
       <I18nextProvider i18n={i18n}>
-        <PersianDirectionProvider><Controls /></PersianDirectionProvider>
+        <PersianDirectionProvider>
+          <Controls />
+        </PersianDirectionProvider>
       </I18nextProvider>,
     );
     expectDirection('ltr');
-    await act(async () => { await i18n.changeLanguage('fa'); });
+    await act(async () => {
+      await i18n.changeLanguage('fa');
+    });
     expect(i18n.resolvedLanguage).toBe('en');
     expectDirection('ltr');
 
     i18n.addResourceBundle('fa', 'translation', { hello: 'سلام' });
-    await act(async () => { await i18n.changeLanguage('fa'); });
+    await act(async () => {
+      await i18n.changeLanguage('fa');
+    });
     expectDirection('rtl');
 
-    await act(async () => { await i18n.changeLanguage('en'); });
+    await act(async () => {
+      await i18n.changeLanguage('en');
+    });
     expectDirection('ltr');
   });
 
@@ -74,7 +84,9 @@ describe('Persian direction provider', () => {
     await i18n.changeLanguage('fa');
     render(
       <I18nextProvider i18n={i18n}>
-        <PersianDirectionProvider><Controls dir="ltr" /></PersianDirectionProvider>
+        <PersianDirectionProvider>
+          <Controls dir="ltr" />
+        </PersianDirectionProvider>
       </I18nextProvider>,
     );
     expectDirection('ltr');
@@ -91,12 +103,17 @@ describe('Persian direction provider', () => {
           <PersianDirectionProvider>
             <DropdownMenu open modal={false} dir={dir}>
               <DropdownMenuTrigger>Menu</DropdownMenuTrigger>
-              <DropdownMenuContent><DropdownMenuItem>Item</DropdownMenuItem></DropdownMenuContent>
+              <DropdownMenuContent>
+                <DropdownMenuItem>Item</DropdownMenuItem>
+              </DropdownMenuContent>
             </DropdownMenu>
           </PersianDirectionProvider>
         </I18nextProvider>,
       );
-      expect(await screen.findByRole('menu')).toHaveAttribute('dir', dir ?? 'rtl');
+      expect(await screen.findByRole('menu')).toHaveAttribute(
+        'dir',
+        dir ?? 'rtl',
+      );
     },
   );
 });
