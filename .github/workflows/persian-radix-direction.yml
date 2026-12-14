@@ -1,0 +1,100 @@
+name: Persian Radix direction regression
+on:
+  push:
+    branches: [maintenance/persian-radix-direction]
+    paths: ['.github/workflows/persian-radix-direction.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Reconcile the existing npm lockfile
+        working-directory: web
+        run: |
+          cp package-lock.json "$RUNNER_TEMP/old-lock.json"
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org
+          node <<'JS'
+          const before=require(process.env.RUNNER_TEMP+'/old-lock.json').packages;
+          const after=require('./package-lock.json').packages;
+          const direction=Object.entries(after).filter(([k])=>k.endsWith('/@radix-ui/react-direction'));
+          if(direction.length!==1||direction[0][1].version!=='1.1.1') throw Error('Direction contexts not unified');
+          const changes=[...new Set([...Object.keys(before),...Object.keys(after)])].filter(k=>k&&before[k]?.version!==after[k]?.version);
+          console.log('Dependency version/path changes:',JSON.stringify(changes));
+          if(changes.some(k=>!k.endsWith('/@radix-ui/react-direction'))) throw Error('Unexpected lockfile dependency drift');
+          console.log('Direction package:',direction[0][0],direction[0][1].version);
+          JS
+      - name: Project formatter and linter
+        run: |
+          bin=$(tools/hooks/web_tools.sh)
+          cd web
+          files=(src/app.tsx src/locales/config.ts src/utils/persian-direction.ts src/utils/persian-direction.test.ts src/components/persian-direction-provider.tsx src/components/persian-direction-provider.test.tsx src/components/persian-direction-provider.css)
+          "$bin/oxfmt" "${files[@]}"
+          "$bin/oxfmt" --check "${files[@]}"
+          "$bin/oxlint" "${files[@]:0:6}"
+      - name: Install exact direct test dependencies with the production direction override
+        working-directory: web
+        run: |
+          node <<'JS'
+          const fs=require('node:fs');
+          const lock=require('./package-lock.json').packages;
+          const names=['jest','jest-environment-jsdom','ts-node','typescript','esbuild','esbuild-jest','react','react-dom','react-i18next','i18next','@testing-library/react','@testing-library/jest-dom','@radix-ui/react-direction','@radix-ui/react-tabs','@radix-ui/react-radio-group','@radix-ui/react-dropdown-menu','@radix-ui/react-select','lucide-react','clsx','tailwind-merge','playwright-core'];
+          const dependencies=Object.fromEntries(names.map(n=>[n,lock['node_modules/'+n].version]));
+          fs.writeFileSync(process.env.RUNNER_TEMP+'/rtl-dependencies.json',JSON.stringify({name:'rtl-test-deps',private:true,dependencies,overrides:require('./package.json').overrides}));
+          JS
+          mkdir -p "$RUNNER_TEMP/rtl-deps"
+          cp "$RUNNER_TEMP/rtl-dependencies.json" "$RUNNER_TEMP/rtl-deps/package.json"
+          npm install --prefix "$RUNNER_TEMP/rtl-deps" --no-audit --no-fund
+          ln -s "$RUNNER_TEMP/rtl-deps/node_modules" node_modules
+          node <<'JS'
+          const {createRequire}=require('node:module');
+          const assert=require('node:assert/strict');
+          const expected=require.resolve('@radix-ui/react-direction');
+          for(const name of ['@radix-ui/react-tabs','@radix-ui/react-radio-group','@radix-ui/react-select','@radix-ui/react-dropdown-menu']){
+            let resolve=createRequire(require.resolve(name));
+            if(name.endsWith('dropdown-menu'))resolve=createRequire(resolve.resolve('@radix-ui/react-menu'));
+            assert.equal(resolve.resolve('@radix-ui/react-direction'),expected,name);
+            console.log(name,'shares',expected);
+          }
+          JS
+      - name: Prove regression with the direction provider reverted
+        working-directory: web
+        shell: bash
+        run: |
+          source=src/components/persian-direction-provider.tsx
+          cp "$source" "$RUNNER_TEMP/provider.tsx"
+          trap 'cp "$RUNNER_TEMP/provider.tsx" "$source"' EXIT
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('src/components/persian-direction-provider.tsx')
+          s=p.read_text()
+          old='dir={persianDirection(i18n.resolvedLanguage)}'
+          assert old in s
+          p.write_text(s.replace(old,'dir="ltr"'))
+          PY
+          if node_modules/.bin/jest --runInBand --no-coverage --runTestsByPath src/components/persian-direction-provider.test.tsx -t 'propagates resolved direction' > "$RUNNER_TEMP/before.log" 2>&1; then
+            cat "$RUNNER_TEMP/before.log"
+            echo "Regression did not fail when reverted"
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/before.log"
+          grep -q 'Expected the element to have attribute' "$RUNNER_TEMP/before.log"
+          grep -q 'dir="rtl"' "$RUNNER_TEMP/before.log"
+          echo "Expected failure reproduced with reverted direction."
+      - name: Verify fixed direction and all focused tests
+        working-directory: web
+        run: node_modules/.bin/jest --runInBand --no-coverage --runTestsByPath src/utils/persian-direction.test.ts src/components/persian-direction-provider.test.tsx
+      - name: Save verified files only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/package-lock.json web/src
+          if ! git diff --cached --quiet; then
+            git commit -m "style(i18n): reconcile direction lock and format validated source"
+            git push origin HEAD:maintenance/persian-radix-direction
+          fi
