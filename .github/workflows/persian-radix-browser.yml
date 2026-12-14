@@ -1,0 +1,119 @@
+name: Persian Radix browser smoke
+on:
+  push:
+    branches: [maintenance/persian-radix-browser]
+    paths: ['.github/workflows/persian-radix-browser.yml']
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install focused browser dependencies
+        working-directory: web
+        run: |
+          node <<'JS'
+          const fs=require('node:fs');
+          const lock=require('./package-lock.json').packages;
+          const names=['esbuild','react','react-dom','react-i18next','i18next','@radix-ui/react-direction','@radix-ui/react-tabs','@radix-ui/react-dropdown-menu','lucide-react','clsx','tailwind-merge','playwright-core'];
+          const dependencies=Object.fromEntries(names.map(n=>[n,lock['node_modules/'+n].version]));
+          fs.writeFileSync(process.env.RUNNER_TEMP+'/rtl-dependencies.json',JSON.stringify({name:'rtl-browser-deps',private:true,dependencies,overrides:require('./package.json').overrides}));
+          JS
+          mkdir -p "$RUNNER_TEMP/rtl-deps"
+          cp "$RUNNER_TEMP/rtl-dependencies.json" "$RUNNER_TEMP/rtl-deps/package.json"
+          npm install --prefix "$RUNNER_TEMP/rtl-deps" --no-audit --no-fund
+          ln -s "$RUNNER_TEMP/rtl-deps/node_modules" node_modules
+          node node_modules/playwright-core/cli.js install chromium
+      - name: Build and verify actual UI primitives in Chromium
+        working-directory: web
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/rtl-browser"
+          cat > src/__persian-browser-fixture.tsx <<'TSX'
+          import React from 'react';
+          import { createRoot } from 'react-dom/client';
+          import { createInstance } from 'i18next';
+          import { I18nextProvider } from 'react-i18next';
+          import { PersianDirectionProvider } from './components/persian-direction-provider';
+          import { persianDirection } from './utils/persian-direction';
+          import { Tabs, TabsList, TabsTrigger } from './components/ui/tabs';
+          import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent, DropdownMenuItem } from './components/ui/dropdown-menu';
+          const { lang, dir } = (window as any).fixtureConfig;
+          const i18n = createInstance();
+          i18n.init({ lng: lang, fallbackLng: 'en', resources: {
+            en: { translation: { hello: 'Hello' } },
+            fa: { translation: { hello: 'سلام' } },
+          } }).then(() => {
+            document.documentElement.lang = lang;
+            document.documentElement.dir = persianDirection(i18n.resolvedLanguage);
+            createRoot(document.getElementById('root')!).render(
+              <I18nextProvider i18n={i18n}>
+                <PersianDirectionProvider>
+                  <main style={{padding:32}}>
+                    <Tabs defaultValue="one" dir={dir}>
+                      <TabsList><TabsTrigger value="one">One</TabsTrigger><TabsTrigger value="two">Two</TabsTrigger></TabsList>
+                    </Tabs>
+                    <DropdownMenu dir={dir} modal={false}>
+                      <DropdownMenuTrigger>Menu</DropdownMenuTrigger>
+                      <DropdownMenuContent>
+                        <DropdownMenuSub>
+                          <DropdownMenuSubTrigger>Submenu</DropdownMenuSubTrigger>
+                          <DropdownMenuSubContent><DropdownMenuItem>Child</DropdownMenuItem></DropdownMenuSubContent>
+                        </DropdownMenuSub>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </main>
+                </PersianDirectionProvider>
+              </I18nextProvider>
+            );
+          });
+          TSX
+          node_modules/.bin/esbuild src/__persian-browser-fixture.tsx --bundle --platform=browser --format=iife --tsconfig=tsconfig.json --define:process.env.NODE_ENV='"production"' --outfile="$RUNNER_TEMP/rtl-browser/fixture.js"
+          cat > __persian-browser.cjs <<'JS'
+          const { chromium }=require('playwright-core');
+          const assert=require('node:assert/strict');
+          const path=require('node:path');
+          const out=path.join(process.env.RUNNER_TEMP,'rtl-browser');
+          (async()=>{
+            const browser=await chromium.launch({headless:true});
+            try {
+              for(const [lang,dir,expected] of [['fa',undefined,'rtl'],['fa','ltr','ltr'],['en','rtl','rtl'],['en',undefined,'ltr']]){
+                const page=await browser.newPage({viewport:{width:720,height:420}});
+                await page.setContent('<html><body><div id="root"></div></body></html>');
+                await page.evaluate(({lang,dir})=>{window.fixtureConfig={lang,dir}}, {lang,dir});
+                await page.addStyleTag({path:path.join(out,'fixture.css')});
+                await page.addStyleTag({content:'body{font:18px system-ui;margin:0}button,[role=menuitem]{padding:12px}svg{width:20px;height:20px} [role=menu]{background:#eee;padding:8px} [role=menuitem]{display:flex;gap:12px}'});
+                await page.addScriptTag({path:path.join(out,'fixture.js')});
+                const first=page.getByRole('tab',{name:'One'}), second=page.getByRole('tab',{name:'Two'});
+                await first.focus();
+                await first.press(expected==='rtl'?'ArrowLeft':'ArrowRight');
+                await second.waitFor();
+                assert.equal(await second.evaluate(el=>el===document.activeElement),true,'keyboard direction '+lang+'/'+dir);
+                await page.getByRole('button',{name:'Menu'}).click();
+                const menu=page.getByRole('menu');
+                await menu.waitFor();
+                assert.equal(await menu.getAttribute('dir'),expected);
+                const icon=page.getByRole('menuitem',{name:'Submenu'}).locator('svg.lucide-chevron-right');
+                const transform=await icon.evaluate(el=>getComputedStyle(el).transform);
+                assert.equal(transform,expected==='rtl'?'matrix(-1, 0, 0, -1, 0, 0)':'none','chevron direction '+lang+'/'+dir);
+                const label=lang+'-'+(dir??'default');
+                await page.screenshot({path:path.join(out,label+'.png')});
+                console.log('PASS',label,'keyboard, portal dir and chevron',transform);
+                await page.close();
+              }
+            } finally { await browser.close(); }
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+          node __persian-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: isolated-persian-direction-screenshots
+          path: ${{ runner.temp }}/rtl-browser/*.png
