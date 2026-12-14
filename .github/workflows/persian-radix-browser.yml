@@ -94,7 +94,7 @@ jobs:
                 const first=page.getByRole('tab',{name:'One'}), second=page.getByRole('tab',{name:'Two'});
                 await first.focus();
                 await first.press(expected==='rtl'?'ArrowLeft':'ArrowRight');
-                await second.waitFor();
+                await page.waitForFunction(() => document.activeElement?.textContent === 'Two', undefined, {timeout: 3000});
                 assert.equal(await second.evaluate(el=>el===document.activeElement),true,'keyboard direction '+lang+'/'+dir);
                 await page.getByRole('button',{name:'Menu'}).click();
                 const menu=page.getByRole('menu');
