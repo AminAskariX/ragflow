@@ -1,0 +1,53 @@
+name: Persian locale formatter (isolated)
+on:
+  push:
+    branches: [maintenance/persian-oxfmt-23555]
+    paths: ['.github/workflows/persian-oxfmt-23555.yml']
+permissions:
+  contents: write
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned formatter
+        shell: bash
+        run: |
+          version=$(node -p "require('./web/package-lock.json').packages['node_modules/oxfmt'].version")
+          npm install --prefix "$RUNNER_TEMP/locale-tools" --no-audit --no-fund "oxfmt@$version"
+          "$RUNNER_TEMP/locale-tools/node_modules/.bin/oxfmt" --version
+      - name: Format and check
+        shell: bash
+        working-directory: web
+        run: |
+          cp src/locales/fa.ts "$RUNNER_TEMP/fa-before.mjs"
+          "$RUNNER_TEMP/locale-tools/node_modules/.bin/oxfmt" src/locales/fa.ts
+          "$RUNNER_TEMP/locale-tools/node_modules/.bin/oxfmt" --check src/locales/fa.ts
+          cp src/locales/fa.ts "$RUNNER_TEMP/fa-after.mjs"
+          cp src/locales/en.ts "$RUNNER_TEMP/en.mjs"
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { pathToFileURL } from 'node:url';
+          const load = async n => (await import(pathToFileURL(process.env.RUNNER_TEMP + '/' + n + '.mjs'))).default;
+          const before = await load('fa-before'), after = await load('fa-after'), en = await load('en');
+          assert.deepStrictEqual(after, before);
+          const flatten = (o, p = '') => Object.entries(o).flatMap(([k,v]) => typeof v === 'string' ? [[p+k,v]] : flatten(v,p+k+'.'));
+          const a = new Map(flatten(after)), b = new Map(flatten(en));
+          const missing = [...b.keys()].filter(k=>!a.has(k)), extra = [...a.keys()].filter(k=>!b.has(k));
+          const tokens = s => (s.match(/\{\{[^{}]+\}\}/g) || []).sort().join('|');
+          const mismatches = [...b].filter(([k,v])=>a.has(k)&&tokens(v)!==tokens(a.get(k))).map(([k])=>k);
+          console.log(JSON.stringify({persian:a.size,english:b.size,missing,extra,placeholderMismatches:mismatches,unchanged:true}));
+          JS
+      - name: Save formatted file on isolated branch
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/src/locales/fa.ts
+          if ! git diff --cached --quiet; then
+            git commit -m "style(i18n): apply locked Oxfmt formatter"
+            git push origin HEAD:maintenance/persian-oxfmt-23555
+          fi
