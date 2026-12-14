@@ -1,0 +1,50 @@
+name: Persian document direction verification
+on:
+  push:
+    branches: [maintenance/persian-document-direction]
+    paths: ['.github/workflows/persian-document-direction.yml']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Format and lint
+        shell: bash
+        run: |
+          bin=$(tools/hooks/web_tools.sh)
+          cd web
+          files=(src/locales/config.ts src/utils/persian-direction.ts src/utils/persian-direction.test.ts)
+          "$bin/oxfmt" "${files[@]}"
+          "$bin/oxfmt" --check "${files[@]}"
+          "$bin/oxlint" "${files[@]}"
+      - name: Install focused Jest dependencies
+        working-directory: web
+        run: |
+          node --input-type=commonjs <<'JS'
+          const fs=require('node:fs');
+          const lock=require('./package-lock.json').packages;
+          const names=['jest','jest-environment-jsdom','ts-node','typescript','esbuild','esbuild-jest','react','react-dom','i18next','@testing-library/jest-dom'];
+          const dependencies=Object.fromEntries(names.map(n=>[n,lock['node_modules/'+n].version]));
+          fs.writeFileSync(process.env.RUNNER_TEMP+'/rtl-dependencies.json',JSON.stringify({name:'rtl-test-deps',private:true,dependencies}));
+          JS
+          mkdir -p "$RUNNER_TEMP/rtl-deps"
+          cp "$RUNNER_TEMP/rtl-dependencies.json" "$RUNNER_TEMP/rtl-deps/package.json"
+          npm install --prefix "$RUNNER_TEMP/rtl-deps" --no-audit --no-fund
+          ln -s "$RUNNER_TEMP/rtl-deps/node_modules" node_modules
+      - name: Test real i18next fallback
+        working-directory: web
+        run: node_modules/.bin/jest --runInBand --no-coverage --runTestsByPath src/utils/persian-direction.test.ts
+      - name: Preserve validated formatting
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/src
+          if ! git diff --cached --quiet; then
+            git commit -m "style(i18n): format Persian document direction"
+            git push origin HEAD:maintenance/persian-document-direction
+          fi
