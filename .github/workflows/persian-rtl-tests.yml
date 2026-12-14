@@ -1,0 +1,35 @@
+name: Persian RTL focused Jest tests
+on:
+  push:
+    branches: [maintenance/persian-rtl-tests]
+    paths: ['.github/workflows/persian-rtl-tests.yml']
+permissions:
+  contents: read
+jobs:
+  jest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install only locked dependencies needed by these tests
+        working-directory: web
+        shell: bash
+        run: |
+          node --input-type=commonjs <<'JS'
+          const fs=require('node:fs');
+          const lock=require('./package-lock.json').packages;
+          const names=['jest','jest-environment-jsdom','ts-node','typescript','esbuild','esbuild-jest','react','react-dom','react-i18next','i18next','@testing-library/react','@testing-library/jest-dom','@radix-ui/react-tabs','@radix-ui/react-radio-group','lucide-react','clsx','tailwind-merge'];
+          const dependencies=Object.fromEntries(names.map(n=>[n,lock['node_modules/'+n].version]));
+          fs.writeFileSync(process.env.RUNNER_TEMP+'/rtl-dependencies.json',JSON.stringify({name:'rtl-test-deps',private:true,dependencies}));
+          JS
+          mkdir -p "$RUNNER_TEMP/rtl-deps"
+          cp "$RUNNER_TEMP/rtl-dependencies.json" "$RUNNER_TEMP/rtl-deps/package.json"
+          npm install --prefix "$RUNNER_TEMP/rtl-deps" --no-audit --no-fund
+          ln -s "$RUNNER_TEMP/rtl-deps/node_modules" node_modules
+      - name: Run existing project Jest configuration
+        working-directory: web
+        run: node_modules/.bin/jest --runInBand --no-coverage --runTestsByPath src/utils/persian-direction.test.ts src/components/ui/persian-direction.test.tsx
